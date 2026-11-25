@@ -19,6 +19,7 @@ import { TopicsSection } from './components/TopicsSection';
 import { BookPagesSection } from './components/BookPagesSection';
 import { VideoLessonsSection } from './components/VideoLessonsSection';
 import { Footer } from './components/Footer';
+import { ChatWidget } from './components/ChatWidget';
 import { BOOK_METADATA, speakGerman } from './data/bookData';
 import { AppTab } from './types';
 
@@ -256,6 +257,8 @@ export default function App() {
 
       {/* Website Footer */}
       <Footer />
+
+      <ChatWidget />
 
     </div>
   );

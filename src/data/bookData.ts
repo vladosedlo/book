@@ -407,7 +407,6 @@ export interface VoiceAgent {
   pitch: number;
   rate: number;
   badge: string;
-  voice: string;
 }
 
 export const VOICE_AGENTS: VoiceAgent[] = [
@@ -421,8 +420,7 @@ export const VOICE_AGENTS: VoiceAgent[] = [
     sampleText: 'Hallo! Ich bin Frau Weber. Wir lernen Deutsch mit Freude und ohne Stress! Alles ist ganz einfach.',
     pitch: 1.25,
     rate: 0.92,
-    badge: 'Классический школьный',
-    voice: 'Kore'
+    badge: 'Классический школьный'
   },
   {
     id: 'emma',
@@ -434,8 +432,7 @@ export const VOICE_AGENTS: VoiceAgent[] = [
     sampleText: 'Hey zusammen! Ich bin Emma. Deutsch lernen macht mega viel Spaß! Probier es aus!',
     pitch: 1.45,
     rate: 0.98,
-    badge: 'Молодёжный & Весёлый',
-    voice: 'Aoede'
+    badge: 'Молодёжный & Весёлый'
   },
   {
     id: 'lukas',
@@ -447,8 +444,7 @@ export const VOICE_AGENTS: VoiceAgent[] = [
     sampleText: 'Moin! Ich bin Lukas. Chillen, quatschen und Deutsch sprechen – alles ganz locker!',
     pitch: 1.05,
     rate: 0.96,
-    badge: 'Разговорный & Сленг',
-    voice: 'Puck'
+    badge: 'Разговорный & Сленг'
   },
   {
     id: 'herr_mueller',
@@ -460,8 +456,7 @@ export const VOICE_AGENTS: VoiceAgent[] = [
     sampleText: 'Guten Tag. Ich bin Herr Müller. Deutsch ist eine wunderschöne Sprache. Wir beginnen ganz in Ruhe.',
     pitch: 0.7,
     rate: 0.85,
-    badge: 'Глубокий академический',
-    voice: 'Charon'
+    badge: 'Глубокий академический'
   }
 ];
 
@@ -497,42 +492,7 @@ export function setSelectedVoiceAgent(id: VoiceAgentId) {
   }
 }
 
-let serverAudio: HTMLAudioElement | null = null;
-let serverAudioUrl: string | null = null;
-let serverAbort: AbortController | null = null;
-let speechSeq = 0;
-
-function revokeServerAudioUrl() {
-  if (serverAudioUrl) {
-    try { URL.revokeObjectURL(serverAudioUrl); } catch {}
-    serverAudioUrl = null;
-  }
-}
-
-function stopServerAudio(silent: boolean) {
-  // Invalidate any in-flight request/playback so its .then/.catch/onerror
-  // callbacks are ignored (prevents a browser-fallback voice from firing after
-  // the user pressed Stop while the server audio was still loading).
-  speechSeq++;
-  serverAbort?.abort();
-  serverAbort = null;
-  if (serverAudio) {
-    // Detach handlers BEFORE tearing down the element. Setting `src=''` fires an
-    // async `error` event, which (if still wired) would launch the browser
-    // fallback voice on top of / after the real one.
-    try { serverAudio.onended = null; } catch {}
-    try { serverAudio.onerror = null; } catch {}
-    try { serverAudio.pause(); } catch {}
-    try { serverAudio.src = ''; } catch {}
-    serverAudio = null;
-  }
-  revokeServerAudioUrl();
-  if (!silent) {
-    window.dispatchEvent(new CustomEvent('speechEnded'));
-  }
-}
-
-// Global cached voice store for speech synthesis (fallback only)
+// Global cached voice store for device speech synthesis.
 let cachedVoices: SpeechSynthesisVoice[] = [];
 
 function initVoices() {
@@ -724,11 +684,11 @@ let fallbackActive = false;
 // new speakGerman() call does not instantly reset the play-button state of the caller.
 function hardStop(silent: boolean) {
   fallbackActive = false;
-  stopServerAudio(silent);
   if ('speechSynthesis' in window) {
     try { window.speechSynthesis.cancel(); } catch {}
   }
   currentUtterance = null;
+  if (!silent) window.dispatchEvent(new CustomEvent('speechEnded'));
 }
 
 /**
@@ -744,7 +704,7 @@ export function stopSpeaking() {
 }
 
 /**
- * Returns descriptive info about the agent's neural voice.
+ * Returns the device voice used for the selected agent.
  */
 export function getAgentAssignedVoiceInfo(agent: VoiceAgent): {
   voiceName: string;
@@ -752,8 +712,9 @@ export function getAgentAssignedVoiceInfo(agent: VoiceAgent): {
   isRealMale: boolean;
   isNaturalOrLocal: boolean;
 } {
+  const voice = getVoiceForAgent(agent);
   return {
-    voiceName: `${agent.voice} · Gemini`,
+    voiceName: voice ? `${voice.name} · устройство` : 'Голос устройства',
     isRealFemale: agent.gender === 'female',
     isRealMale: agent.gender === 'male',
     isNaturalOrLocal: true,
@@ -780,7 +741,7 @@ function finishSpeech() {
   window.dispatchEvent(new CustomEvent('speechEnded'));
 }
 
-function speakFallback(cleanText: string, agent: VoiceAgent) {
+function speakLocally(cleanText: string, agent: VoiceAgent) {
   if (!('speechSynthesis' in window)) {
     finishSpeech();
     return;
@@ -808,9 +769,7 @@ function speakFallback(cleanText: string, agent: VoiceAgent) {
 }
 
 /**
- * Pronounce German text using the server-side Gemini neural voice for the
- * selected agent. Falls back to the browser SpeechSynthesis API if the
- * server is unavailable (no API key / network error).
+ * Pronounce German text with a voice provided by the browser or operating system.
  */
 export function speakGerman(
   text: string,
@@ -833,36 +792,8 @@ export function speakGerman(
   }
 
   currentOnEndCallback = onEnd || null;
-  const mySeq = ++speechSeq;
   window.dispatchEvent(new CustomEvent('speechStarted', { detail: { text: cleanText, agentId: agent.id } }));
-
-  const controller = new AbortController();
-  serverAbort = controller;
-
-  fetch('/api/tts', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text: cleanText, agentId: agent.id }),
-    signal: controller.signal,
-  })
-    .then(async resp => {
-      if (!resp.ok) throw new Error(`TTS ${resp.status}`);
-      const blob = await resp.blob();
-      if (mySeq !== speechSeq) return; // superseded by a newer request
-      const url = URL.createObjectURL(blob);
-      serverAudioUrl = url;
-      const audio = new Audio(url);
-      audio.volume = 0.9;
-      serverAudio = audio;
-      audio.onended = () => { if (mySeq === speechSeq) finishSpeech(); };
-      audio.onerror = () => { if (mySeq === speechSeq) speakFallback(cleanText, agent); };
-      await audio.play().catch(() => { if (mySeq === speechSeq) speakFallback(cleanText, agent); });
-    })
-    .catch(() => {
-      if (mySeq !== speechSeq) return; // aborted / superseded
-      serverAbort = null;
-      speakFallback(cleanText, agent);
-    });
+  speakLocally(cleanText, agent);
 }
 
 /**

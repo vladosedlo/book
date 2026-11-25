@@ -60,3 +60,29 @@ export interface VideoLesson {
 
 export type AppTab = 'annotation' | 'topics' | 'practice' | 'textbook' | 'videos';
 
+// Chat & Session Types
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: number;
+  error?: string;
+}
+
+export interface ChatSession {
+  id: string;
+  title: string;
+  messages: ChatMessage[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface ChatFeedback {
+  id: string;
+  sessionId: string;
+  messageId: string;
+  rating?: number;
+  text: string;
+  timestamp: number;
+}
+

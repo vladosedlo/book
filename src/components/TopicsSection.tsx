@@ -1,37 +1,49 @@
-import React, { useState } from 'react';
-import { 
-  GraduationCap, 
-  Users, 
-  Heart, 
-  Palette, 
-  Headphones, 
-  Trophy, 
-  Gamepad2, 
-  Compass, 
-  Share2, 
-  Volume2, 
+import React, { useEffect, useState } from 'react';
+import {
+  GraduationCap,
+  Users,
+  Heart,
+  Palette,
+  Headphones,
+  Trophy,
+  Gamepad2,
+  Compass,
+  Share2,
+  Volume2,
   Sparkles,
-  Search
+  Search,
+  ExternalLink
 } from 'lucide-react';
 import { BOOK_TOPICS, speakGerman } from '../data/bookData';
 import { BookTopic } from '../types';
 
 // Ссылки на интерактивные задания по каждой теме.
-const TOPIC_TASK_LINKS: Record<string, string> = {
-  schule: 'https://learningapps.org/display?v=ppqcqasrc26',      // Школа (Schule)
-  freunde: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',     // Друзья (Freunde)
-  familie: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',     // Семья (Familie)
-  hobbys: 'https://learningapps.org/display?v=pjsp9wi5526',      // Хобби (Hobbys)
-  musik: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',       // Музыка (Musik)
-  sport: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',       // Спорт (Sport)
-  spiele: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',      // Игры (Spiele)
-  reisen: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',      // Путешествия (Reisen)
-  socialmedia: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', // Социальные сети (Social Media)
+const TOPIC_TASK_LINKS: Record<string, string[]> = {
+  schule: ['https://learningapps.org/display?v=ppqcqasrc26'], // Школа (Schule)
+  freunde: ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'], // Друзья (Freunde)
+  familie: ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'], // Семья (Familie)
+  hobbys: [
+      'https://learningapps.org/display?v=pjsp9wi5526',
+      '/pdf/Quiz_Hobbys.pdf',
+    ], // Хобби (Hobbys)
+  musik: ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'], // Музыка (Musik)
+  sport: ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'], // Спорт (Sport)
+  spiele: ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'], // Игры (Spiele)
+  reisen: [
+    'https://interboard.online/board/6afef44279c96a5c8f3b292b/',
+    'https://www.learningsnacks.de/share/601651/d55a02302c468daf1ca73527049fcf5610e5a70b',
+  ], // Путешествия (Reisen)
+  socialmedia: ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'], // Социальные сети (Social Media)
 };
 
 export const TopicsSection: React.FC = () => {
   const [selectedTopic, setSelectedTopic] = useState<BookTopic>(BOOK_TOPICS[0]);
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [showMultipleLinks, setShowMultipleLinks] = useState<boolean>(false);
+
+  useEffect(() => {
+    setShowMultipleLinks(false);
+  }, [selectedTopic.id]);
 
   const getIcon = (iconName: string) => {
     switch (iconName) {
@@ -48,7 +60,20 @@ export const TopicsSection: React.FC = () => {
     }
   };
 
-  const filteredTopics = BOOK_TOPICS.filter(t => 
+  const currentLinks = TOPIC_TASK_LINKS[selectedTopic.id] || [];
+
+  const handleTaskButtonClick = () => {
+    if (currentLinks.length === 0) return;
+
+    if (currentLinks.length === 1) {
+      window.open(currentLinks[0], '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    setShowMultipleLinks((prev) => !prev);
+  };
+
+  const filteredTopics = BOOK_TOPICS.filter(t =>
     t.titleRu.toLowerCase().includes(searchQuery.toLowerCase()) ||
     t.titleDe.toLowerCase().includes(searchQuery.toLowerCase()) ||
     t.description.toLowerCase().includes(searchQuery.toLowerCase())
@@ -85,7 +110,7 @@ export const TopicsSection: React.FC = () => {
       </div>
 
       <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
+
         {/* Topic Grid List */}
         <div className="lg:col-span-5 space-y-2 max-h-[620px] overflow-y-auto pr-1">
           {filteredTopics.map((topic) => {
@@ -182,20 +207,47 @@ export const TopicsSection: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-5 mt-6 border-t border-stone-200/80 space-y-4">
+          <div className="pt-5 mt-6 border-t border-stone-200/80 space-y-3">
             <div className="text-xs text-slate-400 flex justify-between items-center">
               <span>Учебный блок A1–A2</span>
-              <span>Comics &amp; Games Inside</span>
+              <span>Comics & Games Inside</span>
             </div>
 
-            <a
+            <button
+              type="button"
               id="topic-interactive-task-btn"
-              href={TOPIC_TASK_LINKS[selectedTopic.id] || '#'}
+              onClick={handleTaskButtonClick}
               className="w-full flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-sm sm:text-base shadow-md hover:shadow-lg transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
             >
               <Sparkles className="w-5 h-5" />
-              <span>Пройти интерактивное задание по теме</span>
-            </a>
+              <span>
+                {currentLinks.length > 1
+                  ? `Выбрать задание по теме (${currentLinks.length})`
+                  : 'Пройти интерактивное задание по теме'}
+              </span>
+            </button>
+
+            {currentLinks.length > 1 && showMultipleLinks && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                {currentLinks.map((url, idx) => {
+                  const isPdf = url.toLowerCase().endsWith('.pdf');
+                  return (
+                    <a
+                      key={url}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-white border border-amber-300 hover:border-amber-500 hover:bg-amber-50/60 text-xs sm:text-sm font-semibold text-slate-800 transition-colors"
+                    >
+                      <span className="truncate">
+                        {isPdf ? 'Открыть PDF-квиз' : `Задание ${idx + 1}`}
+                      </span>
+                      <ExternalLink className="w-4 h-4 text-amber-600 shrink-0" />
+                    </a>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
         </div>
