@@ -17,7 +17,7 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY || process.env.API_KEY || "";
 const hasGeminiKey = !!GEMINI_API_KEY && GEMINI_API_KEY !== "MY_GEMINI_API_KEY";
 const TELEGRAM_USERNAME = (process.env.TELEGRAM_USERNAME || "").trim().replace(/^@/, "");
 const CONTACT_EMAIL = (process.env.CONTACT_EMAIL || "").trim();
-const CHAT_TEST_REPLY = "Привет! Чат пока работает в тестовом режиме. Связаться с нами можно в Telegram или по электронной почте нажав на интерактивные ссылке выше.";
+const CHAT_TEST_REPLY = "Привет! Чат пока работает в тестовом режиме. Связаться с нами можно в Telegram или по электронной почте нажав на интерактивные ссылки выше.";
 
 let genAI: GoogleGenAI | null = null;
 if (hasGeminiKey) {
