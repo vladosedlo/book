@@ -83,8 +83,8 @@ export const BookPagesSection: React.FC = () => {
         </div>
         <div className="flex items-center gap-3 text-[11px] text-slate-500">
           <span>📖 Полноэкранный вид</span>
-          <span>🎧 Немецкая озвучка (4 диктора)</span>
-          <span>🔍 Масштабирование</span>
+          <span>🎧 Немецкая озвучка: Kerstin и Thorsten</span>
+          <span className="hidden lg:inline">🔍 Масштабирование</span>
         </div>
       </div>
 

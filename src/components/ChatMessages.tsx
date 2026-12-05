@@ -13,7 +13,7 @@ export function ChatMessages() {
 
   if (!currentSessionId) {
     return (
-      <div className="flex-1 flex items-center justify-center p-6">
+      <div className="flex-1 min-h-0 overflow-y-auto flex items-center justify-center p-4 sm:p-6">
         <p className="text-stone-500 text-center">Создайте новый чат, чтобы начать</p>
       </div>
     );
@@ -21,7 +21,7 @@ export function ChatMessages() {
 
   if (messages.length === 0 && !loading) {
     return (
-      <div className="flex-1 flex items-center justify-center p-6">
+      <div className="flex-1 min-h-0 overflow-y-auto flex items-center justify-center p-4 sm:p-6">
         <p className="text-stone-500 text-center leading-relaxed">
           Здравствуйте! Задайте вопрос по учебнику или немецкому языку.
         </p>

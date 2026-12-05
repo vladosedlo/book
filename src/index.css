@@ -11,8 +11,26 @@
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     color: #1e293b;
     background-color: #faf9f6;
-    overflow-x: hidden;
   }
+
+  #root, main, main section {
+    min-width: 0;
+  }
+
+  /* Let nested cards shrink with their grid/flex tracks instead of expanding
+     the page to the longest word or control row. */
+  main :where(.flex, .grid) > * {
+    min-width: 0;
+  }
+
+  main {
+    overflow-wrap: anywhere;
+  }
+
+  input, textarea, select {
+    min-width: 0;
+  }
+
   
   h1, h2, h3, h4, .font-display {
     font-family: 'Outfit', sans-serif;
@@ -69,6 +87,54 @@
 @media (max-width: 1023px) {
   .book-zoom-wrapper {
     transform: none !important;
+  }
+}
+
+@media (max-width: 639px) {
+  /* The printed-cover aspect ratio must not crop its non-shrinking text.
+     100px accounts for main, section and reader gutters on phones. */
+  .book-zoom-wrapper [class*="aspect-"] {
+    aspect-ratio: auto;
+    min-height: calc(142vw - 142px);
+  }
+
+  .reader-fullscreen .book-zoom-wrapper [class*="aspect-"] {
+    min-height: min(636px, calc(142vw - 34.08px));
+  }
+}
+
+.hero-actions > button {
+  min-height: 44px;
+  justify-content: center;
+}
+
+:where(#annotation-card, #topics-section, #interactive-practice, #book-pages-section, #video-lessons-section) {
+  scroll-margin-top: 9rem;
+}
+
+@media (max-width: 1023px) {
+  #main-header button,
+  #book-pages-section button,
+  #interactive-practice button,
+  [aria-label="Выбор голоса"] button {
+    min-height: 44px;
+  }
+
+  .book-spread p,
+  .book-spread .text-xs {
+    font-size: 0.875rem;
+    line-height: 1.65;
+    text-align: left;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  #main-header button { min-height: 44px; }
+}
+
+@media (min-width: 1280px) {
+  :where(#annotation-card, #topics-section, #interactive-practice, #book-pages-section, #video-lessons-section) {
+    scroll-margin-top: 7rem;
   }
 }
 

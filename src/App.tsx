@@ -75,7 +75,7 @@ export default function App() {
       />
 
       {/* Main Content Body */}
-      <main className="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16 sm:space-y-20">
+      <main className="w-full min-w-0 flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-12 sm:space-y-20">
         
         {/* HERO SECTION: Title, 3D Book Cover & Key Editorial Badges */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center pt-2 sm:pt-6">
@@ -84,8 +84,8 @@ export default function App() {
           <div className="lg:col-span-6 space-y-6 text-left">
             
             {/* Tagline / German Flag Badge */}
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-100/90 border border-amber-300/80 text-amber-950 text-xs font-bold shadow-xs">
-              <span className="flex items-center gap-1">
+            <div className="inline-flex max-w-full items-center gap-2 px-3 py-1.5 rounded-2xl sm:rounded-full bg-amber-100/90 border border-amber-300/80 text-amber-950 text-xs font-bold shadow-xs">
+              <span className="flex shrink-0 items-center gap-1">
                 <span>🇩🇪</span>
                 <span>🇦🇹</span>
                 <span>🇨🇭</span>
@@ -119,14 +119,14 @@ export default function App() {
               <p className="text-sm text-slate-600 leading-relaxed italic">
                 „Главная цель — показать, что немецкий язык может быть не только полезным, но и весёлым. С хорошим настроением и уверенностью!“
               </p>
-              <div className="flex items-center justify-between text-xs text-slate-400 font-medium pt-1 border-t border-stone-100">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 font-medium pt-1 border-t border-stone-100">
                 <span>Уровень: {BOOK_METADATA.level}</span>
                 <span>5–9 классы</span>
               </div>
             </div>
 
             {/* Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="hero-actions grid grid-cols-1 min-[400px]:grid-cols-2 sm:flex sm:flex-wrap items-center gap-3 pt-2">
               <button
                 id="hero-to-annotation-btn"
                 onClick={() => {
@@ -152,7 +152,7 @@ export default function App() {
               <button
                 onClick={() => speakGerman('Hallo! Deutsch mit Spaß und Quatsch!')}
                 className="px-4 py-3 rounded-2xl bg-white hover:bg-stone-100 border border-stone-200 text-slate-700 font-semibold text-xs sm:text-sm transition-colors flex items-center gap-2 shadow-xs cursor-pointer"
-                title="Произношение названия приятным женским голосом"
+                title="Произношение названия выбранным голосом"
               >
                 <Volume2 className="w-4 h-4 text-amber-600" />
                 <span>Произношение</span>
@@ -220,7 +220,7 @@ export default function App() {
             {/* Divider prompt to the tests and practice */}
             <div className="flex items-center justify-center gap-3">
               <div className="h-px bg-stone-200 flex-grow max-w-xs" />
-              <span className="text-xs uppercase font-bold text-slate-400 tracking-wider flex items-center gap-1.5">
+              <span className="text-xs text-center uppercase font-bold text-slate-400 tracking-wider flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                 <span>Интерактивная отработка материала</span>
               </span>

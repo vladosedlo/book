@@ -80,7 +80,7 @@ export const TopicsSection: React.FC = () => {
   );
 
   return (
-    <section id="topics-section" className="scroll-mt-24 bg-white rounded-3xl p-6 sm:p-12 shadow-sm border border-stone-200/90">
+    <section id="topics-section" className="scroll-mt-24 bg-white rounded-3xl p-4 sm:p-8 lg:p-12 shadow-sm border border-stone-200/90">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-stone-100">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold mb-2">
@@ -103,7 +103,7 @@ export const TopicsSection: React.FC = () => {
             placeholder="Найти тему или слово..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 pr-4 py-2 text-xs rounded-xl bg-stone-100 border border-stone-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400 w-full sm:w-64"
+            className="pl-9 pr-4 py-3 text-base sm:text-sm rounded-xl bg-stone-100 border border-stone-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400 w-full sm:w-64"
           />
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
         </div>

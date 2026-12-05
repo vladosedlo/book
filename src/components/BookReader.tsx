@@ -39,6 +39,22 @@ export const BookReader: React.FC = () => {
   const [activeExerciseAnswer, setActiveExerciseAnswer] = useState<Record<number, string>>({});
   const [currentVoiceAgent, setCurrentVoiceAgent] = useState<VoiceAgent>(getSelectedVoiceAgent());
   const readerContainerRef = useRef<HTMLDivElement>(null);
+  const previousViewRef = useRef(currentView);
+
+  useEffect(() => {
+    if (previousViewRef.current === currentView) return;
+    previousViewRef.current = currentView;
+    stopSpeaking();
+    if (isFullscreen) readerContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    else readerContainerRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, [currentView, isFullscreen]);
+
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, [isFullscreen]);
 
   useEffect(() => {
     const handleVoiceChange = () => {
@@ -114,7 +130,9 @@ export const BookReader: React.FC = () => {
   const toggleFullscreen = () => {
     if (!isFullscreen) {
       setIsFullscreen(true);
-      if (readerContainerRef.current?.requestFullscreen && !document.fullscreenElement) {
+      // On phones use the viewport-sized reader without invoking inconsistent
+      // native page-fullscreen behavior (especially on iOS).
+      if (window.matchMedia('(min-width: 1024px)').matches && readerContainerRef.current?.requestFullscreen && !document.fullscreenElement) {
         readerContainerRef.current.requestFullscreen().catch(() => {});
       }
     } else {
@@ -126,14 +144,12 @@ export const BookReader: React.FC = () => {
   };
 
   useEffect(() => {
-    const handleFsChange = () => {
-      if (!document.fullscreenElement && isFullscreen) {
-        setIsFullscreen(false);
-      }
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement) setIsFullscreen(false);
     };
-    document.addEventListener('fullscreenchange', handleFsChange);
-    return () => document.removeEventListener('fullscreenchange', handleFsChange);
-  }, [isFullscreen]);
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
 
   // Direct PDF download
   const handleDownloadPdf = () => {
@@ -161,6 +177,7 @@ export const BookReader: React.FC = () => {
       return;
     }
 
+    stopSpeaking();
     setIsPlayingAudio(true);
     let textToRead = '';
     if (currentView === 0) {
@@ -187,15 +204,15 @@ export const BookReader: React.FC = () => {
   return (
     <div 
       ref={readerContainerRef}
-      className={`w-full transition-all duration-300 ${
+      className={`w-full scroll-mt-36 xl:scroll-mt-28 transition-all duration-300 ${
         isFullscreen 
-          ? 'fixed inset-0 z-50 bg-[#121110] p-3 sm:p-5 lg:p-6 flex flex-col justify-between overflow-y-auto supports-[height:100dvh]:h-dvh supports-[height:100dvh]:min-h-dvh max-h-dvh'
+          ? 'reader-fullscreen fixed inset-0 z-[60] bg-[#121110] p-3 sm:p-5 lg:p-6 flex flex-col overflow-y-auto h-dvh'
           : 'relative bg-stone-100/90 rounded-3xl p-4 sm:p-6 lg:p-8 border border-stone-200/90 shadow-sm'
       }`}
     >
       
       {/* 1. TOP READER TOOLBAR */}
-      <div className={`flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b text-xs ${
+      <div className={`shrink-0 flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b text-xs ${
         isFullscreen ? 'border-stone-800 text-stone-200' : 'border-stone-200/80 text-slate-700'
       }`}>
         
@@ -220,7 +237,7 @@ export const BookReader: React.FC = () => {
         </div>
 
         {/* Right Controls: Voice button, Zoom, Fullscreen, PDF Download */}
-        <div className="flex items-center flex-wrap gap-2 min-w-0 w-full sm:w-auto">
+        <div className="flex items-center flex-wrap justify-between sm:justify-start gap-1.5 sm:gap-2 min-w-0 w-full sm:w-auto">
           
           {/* Read Aloud Button (Current Agent) */}
           <button
@@ -238,7 +255,7 @@ export const BookReader: React.FC = () => {
           </button>
 
           {/* Zoom controls */}
-          <div className="flex items-center bg-white rounded-xl border border-stone-200 p-0.5 shadow-xs">
+          <div className="hidden lg:flex items-center bg-white rounded-xl border border-stone-200 p-0.5 shadow-xs">
             <button
               onClick={() => setZoomLevel(prev => Math.max(90, prev - 10))}
               disabled={zoomLevel <= 90}
@@ -289,11 +306,25 @@ export const BookReader: React.FC = () => {
             title="Скачать учебник целиком в формате PDF"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Скачать в формате PDF</span>
+            <span className="sm:hidden">PDF</span>
+            <span className="hidden sm:inline">Скачать в формате PDF</span>
           </button>
 
         </div>
 
+        <div className="flex lg:hidden w-full items-center justify-between gap-2">
+          <button type="button" onClick={handlePrevPage} disabled={currentView === 0}
+            aria-label="Предыдущая страница"
+            className="flex items-center gap-1 rounded-xl border border-stone-200 bg-white px-2 py-2 text-slate-800 disabled:opacity-30">
+            <ChevronLeft className="h-4 w-4" /><span>Назад</span>
+          </button>
+          <span className="font-mono" aria-live="polite">{currentView + 1} / {totalViews}</span>
+          <button type="button" onClick={handleNextPage} disabled={currentView === totalViews - 1}
+            aria-label="Следующая страница"
+            className="flex items-center gap-1 rounded-xl border border-stone-200 bg-white px-2 py-2 text-slate-800 disabled:opacity-30">
+            <span>Далее</span><ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       {downloadSuccess && (
@@ -307,13 +338,13 @@ export const BookReader: React.FC = () => {
       )}
 
       {/* 2. THE MAIN FULL-WIDTH BOOK STAGE */}
-      <div className={`relative flex items-center justify-center gap-1.5 sm:gap-3 py-2 sm:py-4 w-full overflow-x-hidden ${isFullscreen ? 'flex-1 my-auto min-h-0' : 'md:min-h-[480px]'}`}>
+      <div className={`relative flex min-w-0 items-center justify-center gap-1.5 sm:gap-3 py-2 sm:py-4 w-full overflow-x-clip ${isFullscreen ? 'shrink-0 lg:flex-1' : 'md:min-h-[480px]'}`}>
 
         {/* Previous Page Arrow — скрыты на телефоне, чтобы не перекрывать текст и не сдвигать центр */}
         <button
           onClick={handlePrevPage}
           disabled={currentView === 0}
-          className={`flex shrink-0 self-start mt-24 sm:mt-56 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/95 hover:bg-white text-slate-800 border border-stone-300 shadow-xl items-center justify-center transition-all cursor-pointer active:scale-95 disabled:opacity-20 disabled:pointer-events-none ${
+          className={`hidden lg:flex order-1 shrink-0 self-start mt-24 sm:mt-56 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/95 hover:bg-white text-slate-800 border border-stone-300 shadow-xl items-center justify-center transition-all cursor-pointer active:scale-95 disabled:opacity-20 disabled:pointer-events-none ${
             currentView === 0 ? 'invisible' : 'visible'
           }`}
           title="Предыдущая страница (Клавиша стрелка влево)"
@@ -325,7 +356,7 @@ export const BookReader: React.FC = () => {
         <button
           onClick={handleNextPage}
           disabled={currentView === totalViews - 1}
-          className={`flex shrink-0 self-start mt-24 sm:mt-56 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/95 hover:bg-white text-slate-800 border border-stone-300 shadow-xl items-center justify-center transition-all cursor-pointer active:scale-95 disabled:opacity-20 disabled:pointer-events-none ${
+          className={`hidden lg:flex order-3 shrink-0 self-start mt-24 sm:mt-56 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/95 hover:bg-white text-slate-800 border border-stone-300 shadow-xl items-center justify-center transition-all cursor-pointer active:scale-95 disabled:opacity-20 disabled:pointer-events-none ${
             currentView === totalViews - 1 ? 'invisible' : 'visible'
           }`}
           title="Следующая страница (Клавиша стрелка вправо)"
@@ -336,7 +367,7 @@ export const BookReader: React.FC = () => {
         {/* BOOK CONTAINER WITH ZOOM & FULLSCREEN EXPANSION */}
         <div
           style={{ transform: `scale(${zoomLevel / 100})`, transformOrigin: 'top center' }}
-          className={`book-zoom-wrapper transition-transform duration-200 flex-1 flex justify-center mx-auto min-w-0 max-w-full sm:max-w-5xl px-0 ${
+          className={`book-zoom-wrapper order-2 transition-transform duration-200 flex-1 flex justify-center mx-auto min-w-0 max-w-full sm:max-w-5xl px-0 ${
             isFullscreen ? 'my-auto h-auto' : ''
           }`}
         >
@@ -357,13 +388,13 @@ export const BookReader: React.FC = () => {
           {/* VIEW 1: SPREAD 1 (Pages 2-3: Real Printed Book Spread)    */}
           {/* ========================================================= */}
           {currentView === 1 && (
-            <div onClick={handleSpreadClick} className={`grid grid-cols-1 sm:grid-cols-2 rounded-2xl overflow-hidden shadow-2xl border border-stone-300 bg-[#FAF8F5] relative select-text w-full ${isFullscreen ? 'w-full max-w-7xl min-h-[calc(100dvh-180px)]' : 'max-w-5xl md:min-h-[640px]'} min-w-0`}>
+            <div onClick={handleSpreadClick} className={`book-spread grid grid-cols-1 lg:grid-cols-2 rounded-2xl overflow-hidden shadow-2xl border border-stone-300 bg-[#FAF8F5] relative select-text w-full ${isFullscreen ? 'w-full max-w-7xl min-h-[calc(100dvh-180px)]' : 'max-w-5xl md:min-h-[640px]'} min-w-0`}>
               
               {/* Realistic Book Spine Center Shadow */}
-              <div className="hidden sm:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-10 bg-gradient-to-r from-transparent via-black/10 to-transparent pointer-events-none z-20" />
+              <div className="hidden lg:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-10 bg-gradient-to-r from-transparent via-black/10 to-transparent pointer-events-none z-20" />
 
               {/* LEFT PAGE: Page 2 (Title Page & Formal Imprint) */}
-              <div className="p-4 sm:p-10 border-b sm:border-b-0 sm:border-r border-stone-200/90 flex flex-col justify-between text-stone-800 font-serif leading-relaxed relative">
+              <div className="p-4 sm:p-10 border-b lg:border-b-0 lg:border-r border-stone-200/90 flex flex-col justify-between text-stone-800 font-serif leading-relaxed relative">
                 
                 {/* Running Header */}
                 <div className="text-[10px] uppercase font-sans tracking-widest text-stone-400 pb-4 border-b border-stone-200 flex justify-between">
@@ -471,11 +502,11 @@ export const BookReader: React.FC = () => {
           {/* VIEW 2: SPREAD 2 (Pages 4-5: Letter from Authors & Index) */}
           {/* ========================================================= */}
           {currentView === 2 && (
-            <div onClick={handleSpreadClick} className={`grid grid-cols-1 sm:grid-cols-2 rounded-2xl overflow-hidden shadow-2xl border border-stone-300 bg-[#FAF8F5] relative select-text w-full ${isFullscreen ? 'w-full max-w-7xl min-h-[calc(100dvh-180px)]' : 'max-w-5xl md:min-h-[640px]'} min-w-0`}>
-              <div className="hidden sm:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-10 bg-gradient-to-r from-transparent via-black/10 to-transparent pointer-events-none z-20" />
+            <div onClick={handleSpreadClick} className={`book-spread grid grid-cols-1 lg:grid-cols-2 rounded-2xl overflow-hidden shadow-2xl border border-stone-300 bg-[#FAF8F5] relative select-text w-full ${isFullscreen ? 'w-full max-w-7xl min-h-[calc(100dvh-180px)]' : 'max-w-5xl md:min-h-[640px]'} min-w-0`}>
+              <div className="hidden lg:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-10 bg-gradient-to-r from-transparent via-black/10 to-transparent pointer-events-none z-20" />
 
               {/* LEFT PAGE: Page 4 (Letter from Authors) */}
-              <div className="p-4 sm:p-10 border-b sm:border-b-0 sm:border-r border-stone-200/90 flex flex-col justify-between text-stone-800 font-serif leading-relaxed">
+              <div className="p-4 sm:p-10 border-b lg:border-b-0 lg:border-r border-stone-200/90 flex flex-col justify-between text-stone-800 font-serif leading-relaxed">
                 <div className="text-[10px] uppercase font-sans tracking-widest text-stone-400 pb-4 border-b border-stone-200 flex justify-between">
                   <span>Вступительное слово</span>
                   <span>Liebe Schülerinnen und Schüler!</span>
@@ -574,11 +605,11 @@ export const BookReader: React.FC = () => {
           {/* VIEW 3: SPREAD 3 (Pages 6-7: Real Lesson 1 Dialogues & Art)*/}
           {/* ========================================================= */}
           {currentView === 3 && (
-            <div onClick={handleSpreadClick} className={`grid grid-cols-1 sm:grid-cols-2 rounded-2xl overflow-hidden shadow-2xl border border-stone-300 bg-[#FAF8F5] relative select-text w-full ${isFullscreen ? 'w-full max-w-7xl min-h-[calc(100dvh-180px)]' : 'max-w-5xl md:min-h-[640px]'} min-w-0`}>
-              <div className="hidden sm:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-10 bg-gradient-to-r from-transparent via-black/10 to-transparent pointer-events-none z-20" />
+            <div onClick={handleSpreadClick} className={`book-spread grid grid-cols-1 lg:grid-cols-2 rounded-2xl overflow-hidden shadow-2xl border border-stone-300 bg-[#FAF8F5] relative select-text w-full ${isFullscreen ? 'w-full max-w-7xl min-h-[calc(100dvh-180px)]' : 'max-w-5xl md:min-h-[640px]'} min-w-0`}>
+              <div className="hidden lg:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-10 bg-gradient-to-r from-transparent via-black/10 to-transparent pointer-events-none z-20" />
 
               {/* LEFT PAGE: Page 6 (Comic Dialogues) */}
-              <div className="p-4 sm:p-10 border-b sm:border-b-0 sm:border-r border-stone-200/90 flex flex-col justify-between text-stone-800 leading-relaxed font-sans">
+              <div className="p-4 sm:p-10 border-b lg:border-b-0 lg:border-r border-stone-200/90 flex flex-col justify-between text-stone-800 leading-relaxed font-sans">
                 <div className="text-[10px] uppercase tracking-widest text-amber-700 font-bold pb-4 border-b border-stone-200 flex justify-between">
                   <span>Kapitel 1 • Lektion 1</span>
                   <span>Hallo! Das bin ich!</span>
@@ -784,11 +815,11 @@ export const BookReader: React.FC = () => {
           {/* VIEW 4: SPREAD 4 (Pages 8-9: Lesson 2 School Day & Grades) */}
           {/* ========================================================= */}
           {currentView === 4 && (
-            <div onClick={handleSpreadClick} className={`grid grid-cols-1 sm:grid-cols-2 rounded-2xl overflow-hidden shadow-2xl border border-stone-300 bg-[#FAF8F5] relative select-text w-full ${isFullscreen ? 'w-full max-w-7xl min-h-[calc(100dvh-180px)]' : 'max-w-5xl md:min-h-[640px]'} min-w-0`}>
-              <div className="hidden sm:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-10 bg-gradient-to-r from-transparent via-black/10 to-transparent pointer-events-none z-20" />
+            <div onClick={handleSpreadClick} className={`book-spread grid grid-cols-1 lg:grid-cols-2 rounded-2xl overflow-hidden shadow-2xl border border-stone-300 bg-[#FAF8F5] relative select-text w-full ${isFullscreen ? 'w-full max-w-7xl min-h-[calc(100dvh-180px)]' : 'max-w-5xl md:min-h-[640px]'} min-w-0`}>
+              <div className="hidden lg:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-10 bg-gradient-to-r from-transparent via-black/10 to-transparent pointer-events-none z-20" />
 
               {/* LEFT PAGE: Page 8 (School Routine & Grades System) */}
-              <div className="p-4 sm:p-10 border-b sm:border-b-0 sm:border-r border-stone-200/90 flex flex-col justify-between text-stone-800 leading-relaxed font-sans">
+              <div className="p-4 sm:p-10 border-b lg:border-b-0 lg:border-r border-stone-200/90 flex flex-col justify-between text-stone-800 leading-relaxed font-sans">
                 <div className="text-[10px] uppercase tracking-widest text-amber-700 font-bold pb-4 border-b border-stone-200 flex justify-between">
                   <span>Kapitel 2 • Die Schule</span>
                   <span>Noten & Schulalltag</span>
@@ -906,11 +937,11 @@ export const BookReader: React.FC = () => {
           {/* VIEW 5: SPREAD 5 (Pages 10-11: DACH & Secret Slang Dictionary) */}
           {/* ========================================================= */}
           {currentView === 5 && (
-            <div onClick={handleSpreadClick} className={`grid grid-cols-1 sm:grid-cols-2 rounded-2xl overflow-hidden shadow-2xl border border-stone-300 bg-[#FAF8F5] relative select-text w-full ${isFullscreen ? 'w-full max-w-7xl min-h-[calc(100dvh-180px)]' : 'max-w-5xl md:min-h-[640px]'} min-w-0`}>
-              <div className="hidden sm:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-10 bg-gradient-to-r from-transparent via-black/10 to-transparent pointer-events-none z-20" />
+            <div onClick={handleSpreadClick} className={`book-spread grid grid-cols-1 lg:grid-cols-2 rounded-2xl overflow-hidden shadow-2xl border border-stone-300 bg-[#FAF8F5] relative select-text w-full ${isFullscreen ? 'w-full max-w-7xl min-h-[calc(100dvh-180px)]' : 'max-w-5xl md:min-h-[640px]'} min-w-0`}>
+              <div className="hidden lg:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-10 bg-gradient-to-r from-transparent via-black/10 to-transparent pointer-events-none z-20" />
 
               {/* LEFT PAGE: Page 10 (DACH Countries) */}
-              <div className="p-4 sm:p-10 border-b sm:border-b-0 sm:border-r border-stone-200/90 flex flex-col justify-between text-stone-800 leading-relaxed font-sans">
+              <div className="p-4 sm:p-10 border-b lg:border-b-0 lg:border-r border-stone-200/90 flex flex-col justify-between text-stone-800 leading-relaxed font-sans">
                 <div className="text-[10px] uppercase tracking-widest text-amber-700 font-bold pb-4 border-b border-stone-200 flex justify-between">
                   <span>Landeskunde DACH</span>
                   <span>Deutschland • Österreich • Schweiz</span>
@@ -1058,11 +1089,11 @@ export const BookReader: React.FC = () => {
         </div>
 
         {/* Page counter & Next/Prev text buttons */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex w-full sm:w-auto justify-between items-center gap-1 sm:gap-2 shrink-0">
           <button
             onClick={handlePrevPage}
             disabled={currentView === 0}
-            className="px-4 py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 text-slate-700 font-semibold disabled:opacity-30 cursor-pointer shadow-xs"
+            className="px-3 sm:px-4 py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 text-slate-700 font-semibold disabled:opacity-30 cursor-pointer shadow-xs"
           >
             ← Назад
           </button>
@@ -1072,7 +1103,7 @@ export const BookReader: React.FC = () => {
           <button
             onClick={handleNextPage}
             disabled={currentView === totalViews - 1}
-            className="px-4 py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 text-slate-700 font-semibold disabled:opacity-30 cursor-pointer shadow-xs"
+            className="px-3 sm:px-4 py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 text-slate-700 font-semibold disabled:opacity-30 cursor-pointer shadow-xs"
           >
             Вперёд →
           </button>

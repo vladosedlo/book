@@ -1,3 +1,4 @@
+import { getSpeechAudioPath, normalizeSpeechText, resolveVoiceId } from './speechAssets';
 import { BookTopic, HatCard, QuizQuestion, DachCountryFact, TextbookPage } from '../types';
 
 export const BOOK_METADATA = {
@@ -181,6 +182,7 @@ export const BOOK_TOPICS: BookTopic[] = [
 export const DACH_FACTS: DachCountryFact[] = [
   {
     country: 'Германия (Deutschland)',
+    countryDe: 'Deutschland',
     flag: '🇩🇪',
     capital: 'Берлин',
     fact: 'Более 300 сортов хлеба и 1 000 видов колбасок, а также страна изобретения мармеладных мишек Haribo!',
@@ -188,6 +190,7 @@ export const DACH_FACTS: DachCountryFact[] = [
   },
   {
     country: 'Австрия (Österreich)',
+    countryDe: 'Österreich',
     flag: '🇦🇹',
     capital: 'Вена',
     fact: 'Родина Моцарта, альпийских лыжных курортов и венского шницеля размером с целую тарелку.',
@@ -195,6 +198,7 @@ export const DACH_FACTS: DachCountryFact[] = [
   },
   {
     country: 'Швейцария (Die Schweiz)',
+    countryDe: 'Die Schweiz',
     flag: '🇨🇭',
     capital: 'Берн',
     fact: 'Здесь 4 официальных языка, самый вкусный шоколад в мире и более 1 500 кристально чистых горных озёр.',
@@ -393,8 +397,8 @@ export function shuffleArray<T>(array: T[]): T[] {
   return arr;
 }
 
-// Voice Agent System
-export type VoiceAgentId = 'frau_weber' | 'emma' | 'lukas' | 'herr_mueller';
+// Two consistent Piper voices, played from pre-generated local audio files.
+export type VoiceAgentId = 'kerstin' | 'thorsten';
 
 export interface VoiceAgent {
   id: VoiceAgentId;
@@ -404,59 +408,29 @@ export interface VoiceAgent {
   avatar: string;
   gender: 'female' | 'male';
   sampleText: string;
-  pitch: number;
-  rate: number;
   badge: string;
 }
 
 export const VOICE_AGENTS: VoiceAgent[] = [
   {
-    id: 'frau_weber',
-    name: 'Frau Weber',
-    titleRu: 'Учительница Анна',
-    role: 'Тёплый, доброжелательный женский голос немецкого педагога с кристальной дикцией.',
-    avatar: '👩‍🏫',
-    gender: 'female',
-    sampleText: 'Hallo! Ich bin Frau Weber. Wir lernen Deutsch mit Freude und ohne Stress! Alles ist ganz einfach.',
-    pitch: 1.25,
-    rate: 0.92,
-    badge: 'Классический школьный'
-  },
-  {
-    id: 'emma',
-    name: 'Emma',
-    titleRu: 'Школьница Эмма',
-    role: 'Звонкий, энергичный девичий голос подруги-сверстницы из Берлина.',
-    avatar: '👧',
-    gender: 'female',
-    sampleText: 'Hey zusammen! Ich bin Emma. Deutsch lernen macht mega viel Spaß! Probier es aus!',
-    pitch: 1.45,
-    rate: 0.98,
-    badge: 'Молодёжный & Весёлый'
-  },
-  {
-    id: 'lukas',
-    name: 'Lukas',
-    titleRu: 'Одноклассник Лукас',
-    role: 'Задорный юношеский голос сверстника, фаната игр, комиксов и живого сленга.',
-    avatar: '👦',
+    id: 'thorsten',
+    name: 'Thorsten',
+    titleRu: 'Мужской голос',
+    role: 'Немецкий мужской голос для слов, примеров, диалогов и чтения учебника.',
+    avatar: '👨',
     gender: 'male',
-    sampleText: 'Moin! Ich bin Lukas. Chillen, quatschen und Deutsch sprechen – alles ganz locker!',
-    pitch: 1.05,
-    rate: 0.96,
-    badge: 'Разговорный & Сленг'
+    sampleText: 'Guten Tag! Ich bin Thorsten. Deutsch ist eine wunderschöne Sprache. Wir beginnen ganz in Ruhe.',
+    badge: 'Немецкий'
   },
   {
-    id: 'herr_mueller',
-    name: 'Herr Müller',
-    titleRu: 'Профессор Мюллер',
-    role: 'Глубокий основательный мужской голос профессора-лингвиста, медленная уверенная речь.',
-    avatar: '🧔',
-    gender: 'male',
-    sampleText: 'Guten Tag. Ich bin Herr Müller. Deutsch ist eine wunderschöne Sprache. Wir beginnen ganz in Ruhe.',
-    pitch: 0.7,
-    rate: 0.85,
-    badge: 'Глубокий академический'
+    id: 'kerstin',
+    name: 'Kerstin',
+    titleRu: 'Женский голос',
+    role: 'Немецкий женский голос для слов, примеров, диалогов и чтения учебника.',
+    avatar: '👩',
+    gender: 'female',
+    sampleText: 'Hallo! Ich bin Kerstin. Wir lernen Deutsch mit Freude und ohne Stress! Alles ist ganz einfach.',
+    badge: 'Немецкий'
   }
 ];
 
@@ -466,347 +440,84 @@ export function getSelectedVoiceAgentId(): VoiceAgentId {
   if (typeof window !== 'undefined') {
     try {
       const saved = localStorage.getItem(AGENT_STORAGE_KEY);
-      if (saved && VOICE_AGENTS.some(a => a.id === saved)) {
-        return saved as VoiceAgentId;
-      }
-    } catch {
-      // ignore
-    }
+      const id = resolveVoiceId(saved);
+      if (saved && saved !== id) localStorage.setItem(AGENT_STORAGE_KEY, id);
+      return id;
+    } catch { /* Playback also works when storage is disabled. */ }
   }
-  return 'frau_weber';
+  return 'thorsten';
 }
 
 export function getSelectedVoiceAgent(): VoiceAgent {
-  const id = getSelectedVoiceAgentId();
-  return VOICE_AGENTS.find(a => a.id === id) || VOICE_AGENTS[0];
+  return VOICE_AGENTS.find(agent => agent.id === getSelectedVoiceAgentId()) || VOICE_AGENTS.find(agent => agent.id === 'thorsten')!;
 }
 
 export function setSelectedVoiceAgent(id: VoiceAgentId) {
-  if (typeof window !== 'undefined') {
-    try {
-      localStorage.setItem(AGENT_STORAGE_KEY, id);
-    } catch {
-      // ignore
-    }
-    window.dispatchEvent(new CustomEvent('voiceAgentChanged', { detail: id }));
-  }
+  if (typeof window === 'undefined') return;
+  stopSpeaking();
+  const selected = resolveVoiceId(id);
+  try { localStorage.setItem(AGENT_STORAGE_KEY, selected); } catch {}
+  window.dispatchEvent(new CustomEvent('voiceAgentChanged', { detail: selected }));
 }
 
-// Global cached voice store for device speech synthesis.
-let cachedVoices: SpeechSynthesisVoice[] = [];
-
-function initVoices() {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  const load = () => {
-    try {
-      const v = window.speechSynthesis.getVoices();
-      if (v && v.length > 0) cachedVoices = v;
-    } catch {}
-  };
-  load();
-  if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
-    window.speechSynthesis.onvoiceschanged = load;
-  }
-}
-
-if (typeof window !== 'undefined') initVoices();
-
-/**
- * Known German female voice identifiers across Windows, macOS, iOS, Android, and Edge Natural
- * NOTICE: 'google deutsch' is intentionally excluded because in Chrome it is a male voice that ignores pitch!
- */
-export const FEMALE_GERMAN_PATTERNS = [
-  'amira',
-  'katja',
-  'hedda',
-  'maren',
-  'louisa',
-  'anna',
-  'petra',
-  'marlene',
-  'helena',
-  'vicki',
-  'gudrun',
-  'elena',
-  'karin',
-  'claudia',
-  'eva',
-  'monika',
-  'angela',
-  'sara',
-  'sarah',
-  'jeni',
-  'leni',
-  'babs',
-  'weiblich',
-  'female',
-  'woman',
-  'girl'
-];
-
-/**
- * Known German male voice identifiers (including 'google deutsch' which is male in Google TTS)
- */
-export const MALE_GERMAN_PATTERNS = [
-  'stefan',
-  'conrad',
-  'florian',
-  'killian',
-  'yannick',
-  'martin',
-  'markus',
-  'hans',
-  'david',
-  'george',
-  'frank',
-  'christoph',
-  'daniel',
-  'jonas',
-  'karsten',
-  'viktor',
-  'männlich',
-  'male',
-  'man',
-  'boy',
-  'google deutsch'
-];
-
-/**
- * Returns fresh voices from window.speechSynthesis
- */
-export function getAvailableVoices(): SpeechSynthesisVoice[] {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
-  try {
-    const live = window.speechSynthesis.getVoices();
-    if (live && live.length > 0) {
-      cachedVoices = live;
-      return live;
-    }
-  } catch {
-    // fallback to cache
-  }
-  return cachedVoices;
-}
-
-/**
- * Returns German voices available on the current device
- */
-export function getAvailableGermanVoices(): SpeechSynthesisVoice[] {
-  const all = getAvailableVoices();
-  return all.filter(v => v.lang.toLowerCase().startsWith('de'));
-}
-
-/**
- * Returns a voice matching the requested agent's gender and profile
- */
-export function getVoiceForAgent(agent: VoiceAgent): SpeechSynthesisVoice | null {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
-
-  const deVoices = getAvailableGermanVoices();
-  const allVoices = getAvailableVoices();
-
-  if (agent.gender === 'female') {
-    // 1. Specific agent preferred match among German voices
-    if (agent.id === 'emma') {
-      // Emma: young, cheerful
-      const emmaMatch = deVoices.find(v => {
-        const n = v.name.toLowerCase();
-        return ['maren', 'louisa', 'marlene', 'vicki', 'helena', 'sarah', 'sara', 'eva', 'claudia', 'leni'].some(p => n.includes(p));
-      });
-      if (emmaMatch) return emmaMatch;
-    } else {
-      // Frau Weber: clear teacher voice
-      const weberMatch = deVoices.find(v => {
-        const n = v.name.toLowerCase();
-        return ['amira', 'katja', 'hedda', 'anna', 'petra', 'gudrun', 'elena', 'karin', 'monika'].some(p => n.includes(p));
-      });
-      if (weberMatch) return weberMatch;
-    }
-
-    // 2. Any voice matching general female German patterns (excluding male names and 'google deutsch')
-    const anyFemale = deVoices.find(v => {
-      const n = v.name.toLowerCase();
-      return FEMALE_GERMAN_PATTERNS.some(p => n.includes(p)) && !MALE_GERMAN_PATTERNS.some(m => n.includes(m));
-    });
-    if (anyFemale) return anyFemale;
-
-    // 3. Any German voice that does NOT contain male identifiers (excluding google deutsch)
-    const nonMale = deVoices.find(v => {
-      const n = v.name.toLowerCase();
-      return !MALE_GERMAN_PATTERNS.some(m => n.includes(m));
-    });
-    if (nonMale) return nonMale;
-
-    // 4. If system only has 'Google Deutsch' or male German voices, look for a multilingual female voice
-    const multiFemale = allVoices.find(v => {
-      const n = v.name.toLowerCase();
-      return FEMALE_GERMAN_PATTERNS.some(p => n.includes(p)) && !MALE_GERMAN_PATTERNS.some(m => n.includes(m));
-    });
-    if (multiFemale) return multiFemale;
-
-    // 5. Fallback to any German voice if available, else first system voice
-    return deVoices[0] || allVoices[0] || null;
-  } else {
-    // Male agent
-    if (agent.id === 'lukas') {
-      // Lukas: younger boy
-      const lukasMatch = deVoices.find(v => {
-        const n = v.name.toLowerCase();
-        return ['florian', 'killian', 'yannick', 'conrad', 'david', 'daniel', 'jonas', 'lukas'].some(p => n.includes(p));
-      });
-      if (lukasMatch) return lukasMatch;
-    } else {
-      // Herr Müller: mature deep male
-      const muellerMatch = deVoices.find(v => {
-        const n = v.name.toLowerCase();
-        return ['stefan', 'martin', 'markus', 'hans', 'christoph', 'karsten', 'george', 'frank', 'viktor'].some(p => n.includes(p));
-      });
-      if (muellerMatch) return muellerMatch;
-    }
-
-    // 2. Any male German voice
-    const anyMale = deVoices.find(v => {
-      const n = v.name.toLowerCase();
-      return MALE_GERMAN_PATTERNS.some(p => n.includes(p));
-    });
-    if (anyMale) return anyMale;
-
-    // 3. Fallback to any German voice, else first system voice
-    return deVoices[0] || allVoices[0] || null;
-  }
-}
-
-let currentUtterance: SpeechSynthesisUtterance | null = null;
+let currentAudio: HTMLAudioElement | null = null;
 let currentOnEndCallback: (() => void) | null = null;
-let fallbackActive = false;
+let speechRequest = 0;
 
-// Stops audio/synthesis. `silent` suppresses the global speechEnded event so a
-// new speakGerman() call does not instantly reset the play-button state of the caller.
-function hardStop(silent: boolean) {
-  fallbackActive = false;
-  if ('speechSynthesis' in window) {
-    try { window.speechSynthesis.cancel(); } catch {}
+function clearPlayback() {
+  speechRequest++;
+  if (currentAudio) {
+    currentAudio.onended = null;
+    currentAudio.onerror = null;
+    currentAudio.pause();
+    currentAudio.removeAttribute('src');
+    currentAudio.load();
+    currentAudio = null;
   }
-  currentUtterance = null;
-  if (!silent) window.dispatchEvent(new CustomEvent('speechEnded'));
 }
 
-/**
- * Stop any ongoing speech playback immediately (user-initiated).
- */
 export function stopSpeaking() {
   if (typeof window === 'undefined') return;
-  const cb = currentOnEndCallback;
+  const callback = currentOnEndCallback;
   currentOnEndCallback = null;
-  hardStop(true);
-  if (cb) { try { cb(); } catch {} }
+  clearPlayback();
+  try { callback?.(); } catch { /* A UI callback must not prevent playback cleanup. */ }
   window.dispatchEvent(new CustomEvent('speechEnded'));
 }
 
-/**
- * Returns the device voice used for the selected agent.
- */
-export function getAgentAssignedVoiceInfo(agent: VoiceAgent): {
-  voiceName: string;
-  isRealFemale: boolean;
-  isRealMale: boolean;
-  isNaturalOrLocal: boolean;
-} {
-  const voice = getVoiceForAgent(agent);
-  return {
-    voiceName: voice ? `${voice.name} · устройство` : 'Голос устройства',
-    isRealFemale: agent.gender === 'female',
-    isRealMale: agent.gender === 'male',
-    isNaturalOrLocal: true,
-  };
+function finishSpeech(request: number, error?: string) {
+  if (request !== speechRequest) return;
+  stopSpeaking();
+  if (error) window.dispatchEvent(new CustomEvent('speechError', { detail: error }));
 }
 
-export function getPleasantFemaleVoice(): SpeechSynthesisVoice | null {
-  return getVoiceForAgent(VOICE_AGENTS[0]);
-}
-
-/**
- * Returns human-readable name of currently active agent
- */
-export function getActiveVoiceName(): string {
-  const agent = getSelectedVoiceAgent();
-  return `${agent.avatar} ${agent.name} (${agent.titleRu})`;
-}
-
-function finishSpeech() {
-  const cb = currentOnEndCallback;
-  currentOnEndCallback = null;
-  hardStop(true);
-  if (cb) { try { cb(); } catch {} }
-  window.dispatchEvent(new CustomEvent('speechEnded'));
-}
-
-function speakLocally(cleanText: string, agent: VoiceAgent) {
-  if (!('speechSynthesis' in window)) {
-    finishSpeech();
-    return;
-  }
-  fallbackActive = true;
-  try {
-    const utterance = new SpeechSynthesisUtterance(cleanText);
-    utterance.lang = 'de-DE';
-    utterance.rate = agent.rate;
-    utterance.pitch = agent.pitch;
-    utterance.volume = 0.8;
-    utterance.onend = () => { if (fallbackActive) finishSpeech(); };
-    utterance.onerror = () => { if (fallbackActive) finishSpeech(); };
-    const matchedVoice = getVoiceForAgent(agent);
-    if (matchedVoice) {
-      utterance.voice = matchedVoice;
-      if (matchedVoice.lang) utterance.lang = matchedVoice.lang;
-    }
-    currentUtterance = utterance;
-    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-    window.speechSynthesis.speak(utterance);
-  } catch {
-    finishSpeech();
-  }
-}
-
-/**
- * Pronounce German text with a voice provided by the browser or operating system.
- */
-export function speakGerman(
-  text: string,
-  customAgentId?: VoiceAgentId,
-  onEnd?: () => void
-): void {
+/** Play an existing Piper recording. No inference server or device voice is used. */
+export function speakGerman(text: string, customAgentId?: VoiceAgentId, onEnd?: () => void): void {
   if (typeof window === 'undefined') return;
-
-  const agent = customAgentId
-    ? (VOICE_AGENTS.find(a => a.id === customAgentId) || getSelectedVoiceAgent())
-    : getSelectedVoiceAgent();
-
-  const cleanText = text.trim();
-
-  hardStop(true);
+  if (currentAudio || currentOnEndCallback) stopSpeaking();
+  const cleanText = normalizeSpeechText(text);
   if (!cleanText) {
     onEnd?.();
     window.dispatchEvent(new CustomEvent('speechEnded'));
     return;
   }
-
+  const agentId = customAgentId ? resolveVoiceId(customAgentId) : getSelectedVoiceAgentId();
+  const path = getSpeechAudioPath(cleanText, agentId);
   currentOnEndCallback = onEnd || null;
-  window.dispatchEvent(new CustomEvent('speechStarted', { detail: { text: cleanText, agentId: agent.id } }));
-  speakLocally(cleanText, agent);
+  const request = ++speechRequest;
+  if (!path) {
+    finishSpeech(request, 'Для этого фрагмента пока нет записи. Попробуйте другой пример.');
+    return;
+  }
+  const audio = new Audio(path);
+  currentAudio = audio;
+  audio.onended = () => finishSpeech(request);
+  audio.onerror = () => finishSpeech(request, 'Не удалось загрузить запись. Попробуйте ещё раз.');
+  window.dispatchEvent(new CustomEvent('speechStarted', { detail: { text: cleanText, agentId } }));
+  audio.play().catch(() => finishSpeech(request, 'Не удалось воспроизвести запись. Нажмите «Слушать» ещё раз.'));
 }
 
-/**
- * Play an audition sample for a specific voice agent
- */
 export function previewVoiceAgent(agentId: VoiceAgentId, onEnd?: () => void) {
-  const agent = VOICE_AGENTS.find(a => a.id === agentId) || VOICE_AGENTS[0];
-  speakGerman(agent.sampleText, agentId, onEnd);
-}
-
-/**
- * Legacy helper
- */
-export function testFemaleVoice(onEnd?: () => void) {
-  speakGerman('Hallo! Ich bin deine Deutschlehrerin. Wir lernen Deutsch mit Spaß und Quatsch! Alles ist super einfach!', undefined, onEnd);
+  const agent = VOICE_AGENTS.find(item => item.id === agentId) || VOICE_AGENTS[0];
+  speakGerman(agent.sampleText, agent.id, onEnd);
 }

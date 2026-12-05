@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Sparkles, BookOpen, Layers, FileText, ChevronDown, Play, Square } from 'lucide-react';
-import { speakGerman, getSelectedVoiceAgent, previewVoiceAgent, stopSpeaking, VoiceAgent } from '../data/bookData';
+import { getSelectedVoiceAgent, previewVoiceAgent, stopSpeaking, VoiceAgent } from '../data/bookData';
 import { VoiceAgentModal } from './VoiceAgentModal';
 
 export type HeaderTab = 'annotation' | 'topics' | 'practice' | 'textbook' | 'videos';
@@ -14,6 +14,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onSelectTab }) => {
   const [currentAgent, setCurrentAgent] = useState<VoiceAgent>(getSelectedVoiceAgent());
   const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [speechError, setSpeechError] = useState<string | null>(null);
 
   useEffect(() => {
     const handleVoiceChanged = () => {
@@ -22,12 +23,18 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onSelectTab }) => {
     const handleSpeechEnded = () => {
       setIsPlayingAudio(false);
     };
+    const handleSpeechError = (event: Event) => setSpeechError((event as CustomEvent<string>).detail);
+    const handleSpeechStarted = () => setSpeechError(null);
 
     window.addEventListener('voiceAgentChanged', handleVoiceChanged);
     window.addEventListener('speechEnded', handleSpeechEnded);
+    window.addEventListener('speechError', handleSpeechError);
+    window.addEventListener('speechStarted', handleSpeechStarted);
     return () => {
       window.removeEventListener('voiceAgentChanged', handleVoiceChanged);
       window.removeEventListener('speechEnded', handleSpeechEnded);
+      window.removeEventListener('speechError', handleSpeechError);
+      window.removeEventListener('speechStarted', handleSpeechStarted);
     };
   }, []);
 
@@ -76,7 +83,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onSelectTab }) => {
             </div>
 
             {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center gap-1.5 bg-stone-100/90 p-1 rounded-xl border border-stone-200/80">
+            <nav className="hidden xl:flex items-center gap-1.5 bg-stone-100/90 p-1 rounded-xl border border-stone-200/80">
               <button
                 id="nav-btn-annotation"
                 onClick={() => onSelectTab('annotation')}
@@ -192,10 +199,10 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onSelectTab }) => {
           </div>
 
           {/* Responsive Mobile Sub-Navigation Bar */}
-          <div className="lg:hidden flex items-center gap-1 pb-2.5 pt-0.5 overflow-x-auto text-xs scrollbar-none">
+          <div className="xl:hidden flex min-w-0 items-center gap-1 pb-2.5 pt-0.5 overflow-x-auto text-xs">
           <button
             onClick={() => onSelectTab('annotation')}
-            className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors ${
+            className={`shrink-0 px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors ${
               activeTab === 'annotation' 
                 ? 'bg-slate-950 text-white shadow-xs' 
                 : 'bg-stone-100 text-slate-700 hover:bg-stone-200'
@@ -205,7 +212,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onSelectTab }) => {
           </button>
           <button
             onClick={() => onSelectTab('topics')}
-            className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors ${
+            className={`shrink-0 px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors ${
               activeTab === 'topics' 
                 ? 'bg-slate-950 text-white shadow-xs' 
                 : 'bg-stone-100 text-slate-700 hover:bg-stone-200'
@@ -215,7 +222,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onSelectTab }) => {
           </button>
           <button
             onClick={() => onSelectTab('practice')}
-            className={`px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap transition-all ${
+            className={`shrink-0 px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap transition-all ${
               activeTab === 'practice' 
                 ? 'bg-gradient-to-r from-amber-500 to-rose-500 text-white shadow-xs' 
                 : 'bg-amber-100 text-amber-900 hover:bg-amber-200'
@@ -225,7 +232,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onSelectTab }) => {
           </button>
           <button
             onClick={() => onSelectTab('textbook')}
-            className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors ${
+            className={`shrink-0 px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors ${
               activeTab === 'textbook' 
                 ? 'bg-slate-950 text-white shadow-xs' 
                 : 'bg-stone-100 text-slate-700 hover:bg-stone-200'
@@ -235,7 +242,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onSelectTab }) => {
           </button>
           <button
             onClick={() => onSelectTab('videos')}
-            className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors ${
+            className={`shrink-0 px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors ${
               activeTab === 'videos'
                 ? 'bg-slate-950 text-white shadow-xs'
                 : 'bg-stone-100 text-slate-700 hover:bg-stone-200'
@@ -247,6 +254,13 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, onSelectTab }) => {
 
       </div>
     </header>
+
+    {speechError && (
+      <div role="alert" className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 bg-amber-50 text-amber-950 text-sm">
+        <span>{speechError}</span>
+        <button type="button" className="shrink-0 underline cursor-pointer" onClick={() => setSpeechError(null)}>Закрыть</button>
+      </div>
+    )}
 
     <VoiceAgentModal 
       isOpen={isVoiceModalOpen} 

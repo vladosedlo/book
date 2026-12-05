@@ -54,7 +54,7 @@ export const BookCover3D: React.FC = () => {
       >
         {/* 1. FRONT COVER (Upright, Centered, Crisp Vector Quality) */}
         {viewMode === 'front' && (
-          <div className="w-[280px] sm:w-[330px] md:w-[360px] aspect-[1/1.42] mx-auto transition-all duration-300 hover:scale-[1.02] hover:-translate-y-1">
+          <div className="w-full max-w-[280px] sm:max-w-[330px] md:max-w-[360px] aspect-[1/1.42] mx-auto transition-all duration-300 hover:scale-[1.02] hover:-translate-y-1">
             <BookFrontCover is3dMockup={true} />
           </div>
         )}
@@ -128,7 +128,7 @@ export const BookCover3D: React.FC = () => {
 
         {/* 3. BACK COVER VIEW (Upright, Centered, Matching Proportions) */}
         {viewMode === 'back' && (
-          <div className="w-[280px] sm:w-[330px] md:w-[360px] aspect-[1/1.42] mx-auto transition-all duration-300 hover:scale-[1.02] hover:-translate-y-1">
+          <div className="w-full max-w-[280px] sm:max-w-[330px] md:max-w-[360px] aspect-[1/1.42] mx-auto transition-all duration-300 hover:scale-[1.02] hover:-translate-y-1">
             <BookBackCover is3dMockup={true} />
           </div>
         )}

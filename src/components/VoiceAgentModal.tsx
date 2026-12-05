@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Volume2, Check, X, Sparkles, User, Play, Square } from 'lucide-react';
+import { Volume2, Check, X, Sparkles, Play, Square } from 'lucide-react';
 import { 
   VOICE_AGENTS, 
   VoiceAgent, 
@@ -7,7 +7,6 @@ import {
   getSelectedVoiceAgentId, 
   setSelectedVoiceAgent, 
   previewVoiceAgent,
-  getAgentAssignedVoiceInfo,
   stopSpeaking
 } from '../data/bookData';
 
@@ -24,6 +23,13 @@ export const VoiceAgentModal: React.FC<VoiceAgentModalProps> = ({ isOpen, onClos
     if (isOpen) {
       setSelectedId(getSelectedVoiceAgentId());
     }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
   }, [isOpen]);
 
   useEffect(() => {
@@ -81,26 +87,29 @@ export const VoiceAgentModal: React.FC<VoiceAgentModalProps> = ({ isOpen, onClos
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto overscroll-contain p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200">
       <div 
-        className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[90vh]"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Выбор голоса"
+        className="relative w-full min-w-0 max-w-xl bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)]"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 py-4 sm:px-6 sm:py-5 border-b border-stone-100 flex items-center justify-between bg-gradient-to-r from-amber-50/70 via-stone-50 to-white">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center font-bold shadow-md shadow-amber-500/20">
+        <div className="shrink-0 px-4 py-4 sm:px-6 sm:py-5 border-b border-stone-100 flex items-start justify-between gap-2 bg-gradient-to-r from-amber-50/70 via-stone-50 to-white">
+          <div className="min-w-0 flex items-center gap-3">
+            <div className="hidden sm:flex shrink-0 w-10 h-10 rounded-2xl bg-amber-500 text-white items-center justify-center font-bold shadow-md shadow-amber-500/20">
               <Volume2 className="w-5 h-5" />
             </div>
-            <div>
-              <h3 className="text-base sm:text-lg font-bold font-display text-slate-950 flex items-center gap-2">
-                <span>Выбор агента озвучки</span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-sans font-semibold">
+            <div className="min-w-0">
+              <h3 className="text-base sm:text-lg font-bold font-display text-slate-950 flex flex-wrap items-center gap-2">
+                <span>Выбор голоса</span>
+                <span className="hidden sm:inline text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-sans font-semibold">
                   DE • Немецкий
                 </span>
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Выбранный агент озвучивает весь сайт: уроки, диалоги, слова и учебник
+                Голос для слов, диалогов и чтения учебника
               </p>
             </div>
           </div>
@@ -111,7 +120,7 @@ export const VoiceAgentModal: React.FC<VoiceAgentModalProps> = ({ isOpen, onClos
               setPlayingAgentId(null);
               onClose();
             }}
-            className="w-9 h-9 rounded-xl hover:bg-stone-100 text-slate-400 hover:text-slate-700 flex items-center justify-center transition-colors cursor-pointer"
+            className="shrink-0 w-11 h-11 rounded-xl hover:bg-stone-100 text-slate-400 hover:text-slate-700 flex items-center justify-center transition-colors cursor-pointer"
             title="Закрыть (Esc)"
           >
             <X className="w-5 h-5" />
@@ -119,17 +128,16 @@ export const VoiceAgentModal: React.FC<VoiceAgentModalProps> = ({ isOpen, onClos
         </div>
 
         {/* List of Voice Agents */}
-        <div className="p-4 sm:p-6 overflow-y-auto space-y-3">
+        <div className="min-h-0 p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-3">
           {VOICE_AGENTS.map((agent: VoiceAgent) => {
             const isSelected = selectedId === agent.id;
             const isPlaying = playingAgentId === agent.id;
-            const voiceInfo = getAgentAssignedVoiceInfo(agent);
 
             return (
               <div
                 key={agent.id}
                 onClick={() => handleSelect(agent.id)}
-                className={`relative p-3.5 sm:p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
+                className={`relative p-3 sm:p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
                   isSelected
                     ? 'bg-amber-50/60 border-amber-500 shadow-md ring-2 ring-amber-400/20'
                     : 'bg-white hover:bg-stone-50 border-stone-200 hover:border-stone-300 shadow-2xs'
@@ -137,7 +145,7 @@ export const VoiceAgentModal: React.FC<VoiceAgentModalProps> = ({ isOpen, onClos
               >
                 {/* Left: Avatar & Info */}
                 <div className="flex items-start gap-3.5 flex-1 min-w-0">
-                  <div className="text-3xl p-2 rounded-2xl bg-white border border-stone-200 shadow-2xs shrink-0 select-none">
+                  <div className="text-2xl sm:text-3xl p-2 rounded-2xl bg-white border border-stone-200 shadow-2xs shrink-0 select-none">
                     {agent.avatar}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -145,32 +153,20 @@ export const VoiceAgentModal: React.FC<VoiceAgentModalProps> = ({ isOpen, onClos
                       <h4 className="font-bold text-slate-950 text-sm sm:text-base leading-tight">
                         {agent.name}
                       </h4>
+                      {agent.id === 'thorsten' && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">Основной</span>}
                       <span className="text-xs text-slate-600 font-medium">
                         • {agent.titleRu}
                       </span>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-stone-100 text-slate-700 font-semibold">
-                        {agent.badge}
-                      </span>
-                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
-                        agent.gender === 'female' 
-                          ? 'bg-rose-50 text-rose-700 border border-rose-200' 
-                          : 'bg-blue-50 text-blue-700 border border-blue-200'
-                      }`}>
-                        {agent.gender === 'female' ? 'Женский голос' : 'Мужской голос'}
-                      </span>
                     </div>
 
-                    <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                    <p className="hidden sm:block text-xs text-slate-600 mt-1 leading-relaxed">
                       {agent.role}
                     </p>
 
-                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                    <div className="hidden sm:flex mt-1.5 flex-wrap items-center gap-2">
                       <div className="text-[11px] text-amber-800/90 font-mono italic bg-amber-100/60 rounded-lg px-2 py-0.5 inline-block">
                         „{agent.sampleText.slice(0, 48)}…“
                       </div>
-                      <span className="text-[10px] text-slate-400 bg-stone-100 px-1.5 py-0.5 rounded">
-                        {voiceInfo.voiceName}
-                      </span>
                     </div>
                   </div>
                 </div>
@@ -186,7 +182,7 @@ export const VoiceAgentModal: React.FC<VoiceAgentModalProps> = ({ isOpen, onClos
                         ? 'bg-rose-500 text-white shadow-rose-500/20 animate-pulse ring-2 ring-rose-300'
                         : 'bg-white hover:bg-stone-100 text-slate-700 border border-stone-200'
                     }`}
-                    title="Прослушать короткий пример звучания этого агента"
+                    title={`Послушать голос ${agent.name}`}
                   >
                     {isPlaying ? (
                       <>
@@ -230,7 +226,7 @@ export const VoiceAgentModal: React.FC<VoiceAgentModalProps> = ({ isOpen, onClos
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 sm:px-6 bg-stone-50 border-t border-stone-100 flex items-center justify-between text-xs text-slate-500">
+        <div className="shrink-0 px-4 py-3 sm:px-6 bg-stone-50 border-t border-stone-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 text-xs text-slate-500">
           <div className="flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-amber-600" />
             <span>Действует для всех кнопок «Слушать» и озвучивания страниц</span>

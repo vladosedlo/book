@@ -30,21 +30,47 @@ function ChatWidgetContent() {
   const [contactOptions, setContactOptions] = useState(emptyContactOptions);
 
   useEffect(() => {
-    let isMounted = true;
+    if (!isOpen) return;
+    let controller: AbortController | undefined;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let retryDelay = 1000;
 
-    fetch('/api/contact-options')
-      .then(response => response.ok ? response.json() : emptyContactOptions)
-      .then((options: ContactOptions) => {
-        if (isMounted) setContactOptions(options);
-      })
-      .catch(() => {
-        if (isMounted) setContactOptions(emptyContactOptions);
-      });
+    const refresh = async () => {
+      clearTimeout(retryTimer);
+      controller?.abort();
+      if (document.visibilityState === 'hidden') return;
+      const request = new AbortController();
+      controller = request;
+      try {
+        const response = await fetch('/api/contact-options', {
+          cache: 'no-store',
+          signal: request.signal,
+        });
+        if (!response.ok) throw new Error('Contact options unavailable');
+        const options: ContactOptions = await response.json();
+        if (!request.signal.aborted) {
+          setContactOptions(options);
+          retryDelay = 1000;
+        }
+      } catch {
+        if (request.signal.aborted) return;
+        // Recover from a temporarily unavailable server while the chat is open.
+        retryTimer = setTimeout(refresh, retryDelay);
+        retryDelay = Math.min(retryDelay * 2, 30000);
+      }
+    };
+
+    void refresh();
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
 
     return () => {
-      isMounted = false;
+      controller?.abort();
+      clearTimeout(retryTimer);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
     };
-  }, []);
+  }, [isOpen]);
 
   const toggleChat = () => {
     if (!isOpen && !currentSessionId) createSession();
@@ -73,17 +99,17 @@ function ChatWidgetContent() {
           role="dialog"
           aria-modal="false"
           aria-labelledby="site-chat-title"
-          className="fixed bottom-22 right-4 z-50 flex w-[min(92vw,380px)] flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xl"
-          style={{ height: 'min(620px, calc(100dvh - 120px))' }}
+          className="fixed right-4 z-50 flex w-[min(calc(100vw-2rem),380px)] flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xl"
+          style={{ bottom: 'calc(88px + env(safe-area-inset-bottom, 0px))', height: 'min(620px, calc(100dvh - 120px - env(safe-area-inset-bottom, 0px)))' }}
         >
-          <header className="flex items-center justify-between gap-3 bg-slate-950 px-4 py-3 text-white">
+          <header className="flex shrink-0 items-center justify-between gap-2 bg-slate-950 px-3 sm:px-4 py-3 text-white">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-400 text-slate-950">
+              <div className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-400 text-slate-950">
                 <MessageCircle size={20} />
               </div>
               <div className="min-w-0">
-                <h2 id="site-chat-title" className="truncate font-bold">Обратная связь</h2>
-                <p className="text-xs text-slate-300">Вопросы по немецкому и материалам</p>
+                <h2 id="site-chat-title" className="font-bold text-sm sm:text-base leading-tight">Обратная связь</h2>
+                <p className="hidden min-[400px]:block text-xs text-slate-300">Вопросы по немецкому и материалам</p>
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-1">
@@ -130,7 +156,8 @@ function ChatWidgetContent() {
         aria-label={isOpen ? 'Закрыть чат' : 'Открыть чат'}
         aria-expanded={isOpen}
         aria-controls={isOpen ? 'site-chat-window' : undefined}
-        className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-rose-500 text-white shadow-xl transition-transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-amber-200"
+        className="fixed right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-rose-500 text-white shadow-xl transition-transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-amber-200"
+        style={{ bottom: 'calc(20px + env(safe-area-inset-bottom, 0px))' }}
       >
         {isOpen ? <X size={24} /> : <MessageCircle size={24} />}
       </button>

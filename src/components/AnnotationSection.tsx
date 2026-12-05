@@ -40,7 +40,7 @@ export const AnnotationSection: React.FC<AnnotationSectionProps> = ({
     <div className="space-y-12">
       
       {/* Primary Annotation Card */}
-      <section id="annotation-card" className="scroll-mt-24 bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-stone-200/90 relative overflow-hidden">
+      <section id="annotation-card" className="scroll-mt-24 bg-white rounded-3xl p-4 sm:p-10 shadow-sm border border-stone-200/90 relative overflow-hidden">
         
         {/* Subtle Decorative Accents */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-amber-100/50 via-rose-50/30 to-transparent rounded-full -mr-20 -mt-20 pointer-events-none" />
@@ -84,8 +84,8 @@ export const AnnotationSection: React.FC<AnnotationSectionProps> = ({
         <div className="mt-8 space-y-6 text-slate-700 leading-relaxed text-base sm:text-lg">
           
           {/* Paragraph 1: Intro & Freedom from fear */}
-          <div className="p-5 sm:p-6 bg-gradient-to-r from-amber-50/80 to-stone-50 rounded-2xl border border-amber-200/60 flex items-start gap-4">
-            <div className="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center shrink-0 font-display font-black text-xl shadow-xs">
+          <div className="p-4 sm:p-6 bg-gradient-to-r from-amber-50/80 to-stone-50 rounded-2xl border border-amber-200/60 flex items-start gap-3 sm:gap-4">
+            <div className="hidden sm:flex w-10 h-10 rounded-xl bg-amber-400 text-slate-950 items-center justify-center shrink-0 font-display font-black text-xl shadow-xs">
               „ “
             </div>
             <div>
@@ -241,7 +241,7 @@ export const AnnotationSection: React.FC<AnnotationSectionProps> = ({
           </div>
 
           <button
-            onClick={() => speakGerman(DACH_FACTS[activeDach].country)}
+            onClick={() => speakGerman(DACH_FACTS[activeDach].countryDe)}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-stone-200 hover:border-amber-400 text-slate-800 text-xs font-semibold shadow-xs shrink-0"
           >
             <Volume2 className="w-4 h-4 text-amber-600" />

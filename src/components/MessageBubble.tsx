@@ -11,7 +11,7 @@ export function MessageBubble({ message }: MessageBubbleProps) {
   return (
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-4`}>
       <div
-        className={`max-w-xs lg:max-w-md px-4 py-3 rounded-2xl ${
+        className={`min-w-0 max-w-[85%] break-words [overflow-wrap:anywhere] px-4 py-3 rounded-2xl ${
           isUser
             ? 'bg-amber-500 text-white rounded-br-none'
             : 'bg-stone-100 text-slate-900 rounded-bl-none'

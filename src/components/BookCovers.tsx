@@ -30,6 +30,7 @@ export const BookFrontCover: React.FC<BookFrontCoverProps> = ({
       setIsSpeaking(false);
       return;
     }
+    stopSpeaking();
     setIsSpeaking(true);
     speakGerman('Deutsch mit Spaß und Quatsch! Von Ekaterina Rabogoschwili und Alina Wlasowa.', undefined, () => {
       setIsSpeaking(false);
@@ -41,10 +42,10 @@ export const BookFrontCover: React.FC<BookFrontCoverProps> = ({
       onClick={onOpenBook}
       className={`relative aspect-[1/1.42] rounded-r-3xl rounded-l-md overflow-hidden bg-gradient-to-br from-[#f8be14] via-[#f59e0b] to-[#ea580c] text-slate-950 shadow-2xl border-4 border-amber-300/85 flex flex-col justify-between select-none transition-all duration-300 ${
         isFullscreen 
-          ? 'h-[calc(100dvh-170px)] min-h-[440px] max-h-[920px] w-auto max-w-[90vw] mx-auto p-4 sm:p-7 md:p-8 lg:p-9'
+          ? 'w-full max-w-md h-auto min-h-min mx-auto p-4 sm:p-7 md:p-8 lg:h-[calc(100dvh-190px)] lg:min-h-[440px] lg:max-h-[920px] lg:w-auto lg:max-w-[90vw] lg:p-9'
           : is3dMockup 
             ? 'w-full h-full p-3.5 sm:p-4 md:p-5' 
-            : 'w-full max-w-xl mx-auto p-4 sm:p-6 cursor-pointer group'
+            : 'w-full max-w-xl min-h-min mx-auto p-4 sm:p-6 cursor-pointer group'
       }`}
     >
       {/* Spine edge simulation */}
@@ -190,10 +191,10 @@ export const BookBackCover: React.FC<BookBackCoverProps> = ({
     <div 
       className={`relative aspect-[1/1.42] rounded-l-3xl rounded-r-md overflow-hidden bg-slate-950 text-white shadow-2xl border-4 border-slate-800 flex flex-col justify-between select-none transition-all duration-300 ${
         isFullscreen 
-          ? 'h-[calc(100dvh-170px)] min-h-[440px] max-h-[920px] w-auto max-w-[90vw] mx-auto p-4 sm:p-7 md:p-8 lg:p-9'
+          ? 'w-full max-w-md h-auto min-h-min mx-auto p-4 sm:p-7 md:p-8 lg:h-[calc(100dvh-190px)] lg:min-h-[440px] lg:max-h-[920px] lg:w-auto lg:max-w-[90vw] lg:p-9'
           : is3dMockup 
             ? 'w-full h-full p-3.5 sm:p-4 md:p-5' 
-            : 'w-full max-w-xl mx-auto p-4 sm:p-6'
+            : 'w-full max-w-xl min-h-min mx-auto p-4 sm:p-6'
       }`}
     >
       {/* Spine edge simulation on right */}
@@ -201,7 +202,7 @@ export const BookBackCover: React.FC<BookBackCoverProps> = ({
 
       {/* TOP SECTION: Publishing Info & ISBN */}
       <div className={`relative z-10 border-b border-slate-800/90 ${isFullscreen ? 'pb-2.5' : 'pb-1.5'} pr-1.5 shrink-0`}>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className={`${isFullscreen ? 'text-xs sm:text-sm' : 'text-[10px] sm:text-[11px]'} font-bold text-amber-400 tracking-wider uppercase font-display flex items-center gap-1.5`}>
             <Award className={`${isFullscreen ? 'w-4 h-4' : 'w-3.5 h-3.5'} text-amber-400`} />
             <span>Информация об издании</span>

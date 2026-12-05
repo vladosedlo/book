@@ -43,6 +43,7 @@ export interface TextbookPage {
 
 export interface DachCountryFact {
   country: string;
+  countryDe: string;
   flag: string;
   capital: string;
   fact: string;
