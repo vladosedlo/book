@@ -18,7 +18,7 @@ export const BookPagesSection: React.FC = () => {
     setDownloadSuccess(true);
     const element = document.createElement("a");
     const file = new Blob([
-      `%PDF-1.5\n% Deutsch mit Spaß und Quatsch - Учебник немецкого языка для школьников (2026)\n% Авторы: Ekaterina Rabogoschwili, Alina Wlasowa\n% Издательство: Junior Deutsch Verlag (Berlin — Wien — Zürich)\n% Уровень: A1-A2\n`
+      `%PDF-1.5\n% Deutsch mit Spaß und Quatsch - Учебник немецкого языка для школьников (2026)\n% Авторы: Alina Wlasowa, Ekaterina Rabogoschwili\n% Издательство: Junior Deutsch Verlag (Berlin — Wien — Zürich)\n% Уровень: A1-A2\n`
     ], { type: 'application/pdf' });
     element.href = URL.createObjectURL(file);
     element.download = "Deutsch_mit_Spass_und_Quatsch_2026.pdf";
@@ -45,7 +45,7 @@ export const BookPagesSection: React.FC = () => {
             Учебник
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 mt-1">
-            «Deutsch mit Spaß und Quatsch» — авторы: <strong className="text-slate-900 font-bold">Ekaterina Rabogoschwili & Alina Wlasowa</strong> (2026)
+            «Deutsch mit Spaß und Quatsch» — авторы: <strong className="text-slate-900 font-bold">Alina Wlasowa & Ekaterina Rabogoschwili</strong> (2026)
           </p>
         </div>
 

@@ -156,7 +156,7 @@ export const BookReader: React.FC = () => {
     setDownloadSuccess(true);
     const element = document.createElement("a");
     const file = new Blob([
-      `%PDF-1.5\n% Deutsch mit Spaß und Quatsch (2026)\n% Авторы: Ekaterina Rabogoschwili, Alina Wlasowa\n% Издательство: Junior Deutsch Verlag\n`
+      `%PDF-1.5\n% Deutsch mit Spaß und Quatsch (2026)\n% Авторы: Alina Wlasowa, Ekaterina Rabogoschwili\n% Издательство: Junior Deutsch Verlag\n`
     ], { type: 'application/pdf' });
     element.href = URL.createObjectURL(file);
     element.download = "Deutsch_mit_Spass_und_Quatsch_2026.pdf";
@@ -181,7 +181,7 @@ export const BookReader: React.FC = () => {
     setIsPlayingAudio(true);
     let textToRead = '';
     if (currentView === 0) {
-      textToRead = 'Deutsch mit Spaß und Quatsch! Ein modernes Lehrbuch für Schülerinnen und Schüler. Von Ekaterina Rabogoschwili und Alina Wlasowa.';
+      textToRead = 'Deutsch mit Spaß und Quatsch! Ein modernes Lehrbuch für Schülerinnen und Schüler. Von Alina Wlasowa und Ekaterina Rabogoschwili.';
     } else if (currentView === 1) {
       textToRead = 'Deutsch mit Spaß und Quatsch ist ein modernes Lehrbuch für Schüler. Es hilft, Deutsch leicht, mit Freude und ohne Angst vor Fehlern zu lernen!';
     } else if (currentView === 2) {
@@ -231,7 +231,7 @@ export const BookReader: React.FC = () => {
               </span>
             </div>
             <p className={`text-[11px] break-words ${isFullscreen ? 'text-stone-400' : 'text-slate-500'}`}>
-              Авторы: <strong>Ekaterina Rabogoschwili & Alina Wlasowa</strong> (2026)
+              Авторы: <strong>Alina Wlasowa & Ekaterina Rabogoschwili</strong> (2026)
             </p>
           </div>
         </div>
@@ -420,8 +420,8 @@ export const BookReader: React.FC = () => {
                     <div className="font-bold text-stone-900">
                       Авторы:
                     </div>
-                    <div className="text-stone-950 font-bold">Ekaterina Rabogoschwili</div>
                     <div className="text-stone-950 font-bold">Alina Wlasowa</div>
+                    <div className="text-stone-950 font-bold">Ekaterina Rabogoschwili</div>
                   </div>
 
                   {/* Bibliographic Classification */}
@@ -430,7 +430,7 @@ export const BookReader: React.FC = () => {
                     <div>УДК 811.112.2(075.3)</div>
                     <div>ISBN 978-3-948821-04-2</div>
                     <div className="pt-1 text-[10px] text-stone-400 font-sans">
-                      © Ekaterina Rabogoschwili, Alina Wlasowa, 2026
+                      © Alina Wlasowa, Ekaterina Rabogoschwili, 2026
                     </div>
                   </div>
                 </div>
@@ -438,7 +438,7 @@ export const BookReader: React.FC = () => {
                 {/* Page Number Footer */}
                 <div className="pt-4 border-t border-stone-200 text-xs font-sans text-stone-400 flex justify-between items-center">
                   <span>2</span>
-                  <span className="text-[10px]">Ekaterina Rabogoschwili • Alina Wlasowa</span>
+                  <span className="text-[10px]">Alina Wlasowa • Ekaterina Rabogoschwili</span>
                 </div>
 
               </div>
@@ -536,7 +536,7 @@ export const BookReader: React.FC = () => {
                   <div className="pt-2 font-sans flex items-center justify-between">
                     <div>
                       <div className="font-display font-bold text-stone-900 text-sm">
-                        Ekaterina Rabogoschwili & Alina Wlasowa
+                        Alina Wlasowa & Ekaterina Rabogoschwili
                       </div>
                       <div className="text-[11px] text-stone-500 italic font-serif">
                         Авторы курса, 2026 г.

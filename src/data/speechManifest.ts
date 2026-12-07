@@ -28,13 +28,13 @@ export const speechManifest: Record<string, { kerstin: string; thorsten: string 
     "kerstin": "/audio/de/kerstin/640f337e15c80d620c6f34a2.mp3",
     "thorsten": "/audio/de/thorsten/a00f18aa67c629e1c21048d5.mp3"
   },
-  "Deutsch mit Spaß und Quatsch! Ein modernes Lehrbuch für Schülerinnen und Schüler. Von Ekaterina Rabogoschwili und Alina Wlasowa.": {
-    "kerstin": "/audio/de/kerstin/91992a665689b07ea991444e.mp3",
-    "thorsten": "/audio/de/thorsten/25e539daff4be6485d4a9386.mp3"
+  "Deutsch mit Spaß und Quatsch! Ein modernes Lehrbuch für Schülerinnen und Schüler. Von Alina Wlasowa und Ekaterina Rabogoschwili.": {
+    "kerstin": "/audio/de/kerstin/a2e8d994306425e15442bc8f.mp3",
+    "thorsten": "/audio/de/thorsten/903b4a0b3cd558e17d6e9304.mp3"
   },
-  "Deutsch mit Spaß und Quatsch! Von Ekaterina Rabogoschwili und Alina Wlasowa.": {
-    "kerstin": "/audio/de/kerstin/95e5db9f22c80bf90dcd6ce4.mp3",
-    "thorsten": "/audio/de/thorsten/269056ae24626d6f369c60c0.mp3"
+  "Deutsch mit Spaß und Quatsch! Von Alina Wlasowa und Ekaterina Rabogoschwili.": {
+    "kerstin": "/audio/de/kerstin/6d489de7ec90da15303faffa.mp3",
+    "thorsten": "/audio/de/thorsten/283ec2714ac98965d918f716.mp3"
   },
   "Deutsch mit Spaß und Quatsch. Junior Deutsch Verlag 2026. Lerne Deutsch mit einem Lächeln!": {
     "kerstin": "/audio/de/kerstin/77fbe90831eb75430ab9cf1b.mp3",
@@ -59,6 +59,14 @@ export const speechManifest: Record<string, { kerstin: string; thorsten: string 
   "Digga / Alter! „Digga, hast du die Hausaufgaben?“": {
     "kerstin": "/audio/de/kerstin/41a89e2083cb270f7eb53340.mp3",
     "thorsten": "/audio/de/thorsten/66be031a990c2bb4210c17b8.mp3"
+  },
+  "Frohe Weihnachten!": {
+    "kerstin": "/audio/de/kerstin/fa0e7a03e454532376b3542b.mp3",
+    "thorsten": "/audio/de/thorsten/5aad5b557719db273cf455ca.mp3"
+  },
+  "Frohes neues Jahr!": {
+    "kerstin": "/audio/de/kerstin/411c03696da710fb848a1ad5.mp3",
+    "thorsten": "/audio/de/thorsten/ba1c52c611219342eaf958c7.mp3"
   },
   "Gefällt mir!": {
     "kerstin": "/audio/de/kerstin/c736cc33205e8c442c1e67fd.mp3",
@@ -204,6 +212,10 @@ export const speechManifest: Record<string, { kerstin: string; thorsten: string 
     "kerstin": "/audio/de/kerstin/351caecb0c3fa140b409d949.mp3",
     "thorsten": "/audio/de/thorsten/8a46df87f2ecc715e2ee70f4.mp3"
   },
+  "das Geschenk": {
+    "kerstin": "/audio/de/kerstin/b0992ede700c491113c4872c.mp3",
+    "thorsten": "/audio/de/thorsten/ef727639ee0103935fc9427a.mp3"
+  },
   "das Haustier": {
     "kerstin": "/audio/de/kerstin/8a5240651ced4e7d35bcbaa2.mp3",
     "thorsten": "/audio/de/thorsten/0c0c459935be3da2bf87eab1.mp3"
@@ -231,6 +243,10 @@ export const speechManifest: Record<string, { kerstin: string; thorsten: string 
   "der Fußball": {
     "kerstin": "/audio/de/kerstin/356aea6920680a291c260ed2.mp3",
     "thorsten": "/audio/de/thorsten/0582255a1f915a437e60f293.mp3"
+  },
+  "der Geburtstag": {
+    "kerstin": "/audio/de/kerstin/70cb7414fab9bc92c9564548.mp3",
+    "thorsten": "/audio/de/thorsten/a26a49199207b9f681a3c910.mp3"
   },
   "der Highscore": {
     "kerstin": "/audio/de/kerstin/8843544ffb502ab4d3a0a5cd.mp3",

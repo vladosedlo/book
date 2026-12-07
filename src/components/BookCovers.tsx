@@ -32,7 +32,7 @@ export const BookFrontCover: React.FC<BookFrontCoverProps> = ({
     }
     stopSpeaking();
     setIsSpeaking(true);
-    speakGerman('Deutsch mit Spaß und Quatsch! Von Ekaterina Rabogoschwili und Alina Wlasowa.', undefined, () => {
+    speakGerman('Deutsch mit Spaß und Quatsch! Von Alina Wlasowa und Ekaterina Rabogoschwili.', undefined, () => {
       setIsSpeaking(false);
     });
   };
@@ -71,9 +71,9 @@ export const BookFrontCover: React.FC<BookFrontCoverProps> = ({
         {/* Authors Top Banner */}
         <div className={`bg-slate-950/95 text-white ${isFullscreen ? 'px-3.5 py-1.5' : 'px-2.5 sm:px-3 py-1'} rounded-xl flex items-center justify-between shadow-xs border border-white/10`}>
           <div className={`${isFullscreen ? 'text-xs sm:text-sm' : 'text-[10px] sm:text-[11px]'} font-bold tracking-wide flex items-center gap-1.5 text-amber-300 truncate`}>
-            <span className="truncate">Ekaterina Rabogoschwili</span>
-            <span className="text-white/40">•</span>
             <span className="truncate">Alina Wlasowa</span>
+            <span className="text-white/40">•</span>
+            <span className="truncate">Ekaterina Rabogoschwili</span>
           </div>
           <div className={`${isFullscreen ? 'text-[9px] sm:text-[10px] px-2 py-0.5' : 'text-[8px] sm:text-[9px] px-1.5 py-0.5'} font-mono rounded bg-amber-400 text-slate-950 font-black tracking-wider shrink-0 ml-1.5`}>
             A1–A2
@@ -220,7 +220,7 @@ export const BookBackCover: React.FC<BookBackCoverProps> = ({
             Авторы курса:
           </div>
           <div className={`${isFullscreen ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'} font-bold text-amber-300`}>
-            Ekaterina Rabogoschwili &amp; Alina Wlasowa
+            Alina Wlasowa &amp; Ekaterina Rabogoschwili
           </div>
         </div>
 

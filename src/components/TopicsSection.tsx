@@ -8,6 +8,7 @@ import {
   Trophy,
   Gamepad2,
   Compass,
+  PartyPopper,
   Share2,
   Volume2,
   Sparkles,
@@ -20,20 +21,21 @@ import { BookTopic } from '../types';
 // Ссылки на интерактивные задания по каждой теме.
 const TOPIC_TASK_LINKS: Record<string, string[]> = {
   schule: ['https://learningapps.org/display?v=ppqcqasrc26'], // Школа (Schule)
-  freunde: ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'], // Друзья (Freunde)
-  familie: ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'], // Семья (Familie)
+  freunde: ['https://learngerman.dw.com/de/deutsch-lernen/s-9095'], // Друзья (Freunde)
+  familie: ['https://learngerman.dw.com/de/deutsch-lernen/s-9095'], // Семья (Familie)
   hobbys: [
       'https://learningapps.org/display?v=pjsp9wi5526',
       '/pdf/Quiz_Hobbys.pdf',
     ], // Хобби (Hobbys)
-  musik: ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'], // Музыка (Musik)
-  sport: ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'], // Спорт (Sport)
-  spiele: ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'], // Игры (Spiele)
+  musik: ['https://learngerman.dw.com/de/deutsch-lernen/s-9095'], // Музыка (Musik)
+  sport: ['https://learngerman.dw.com/de/deutsch-lernen/s-9095'], // Спорт (Sport)
+  spiele: ['https://learngerman.dw.com/de/deutsch-lernen/s-9095'], // Игры (Spiele)
   reisen: [
-    'https://interboard.online/board/6afef44279c96a5c8f3b292b/',
-    'https://www.learningsnacks.de/share/601651/d55a02302c468daf1ca73527049fcf5610e5a70b',
   ], // Путешествия (Reisen)
-  socialmedia: ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'], // Социальные сети (Social Media)
+  feiertage: [    'https://interboard.online/board/6afef44279c96a5c8f3b292b/',
+    'https://www.learningsnacks.de/share/601651/d55a02302c468daf1ca73527049fcf5610e5a70b',
+  'https://view.genially.com/6b1165857dbf35ab85bc2b0f',], // Праздники (Feste & Feiertage)
+  socialmedia: ['https://learngerman.dw.com/de/deutsch-lernen/s-9095'], // Социальные сети (Social Media)
 };
 
 export const TopicsSection: React.FC = () => {
@@ -55,6 +57,7 @@ export const TopicsSection: React.FC = () => {
       case 'Trophy': return <Trophy className="w-5 h-5" />;
       case 'Gamepad2': return <Gamepad2 className="w-5 h-5" />;
       case 'Compass': return <Compass className="w-5 h-5" />;
+      case 'PartyPopper': return <PartyPopper className="w-5 h-5" />;
       case 'Share2': return <Share2 className="w-5 h-5" />;
       default: return <Sparkles className="w-5 h-5" />;
     }
@@ -86,13 +89,13 @@ export const TopicsSection: React.FC = () => {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold mb-2">
             <span>📚 Темы из аннотации</span>
             <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-            <span>9 ключевых разделов</span>
+            <span>{BOOK_TOPICS.length} ключевых разделов</span>
           </div>
           <h3 className="text-2xl sm:text-3xl font-black text-slate-900 font-display tracking-tight">
             Темы, близкие и понятные школьникам
           </h3>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Школа, друзья, семья, хобби, музыка, спорт, игры, путешествия и социальные сети
+            Школа, друзья, семья, хобби, музыка, спорт, игры, путешествия, праздники и социальные сети
           </p>
         </div>
 

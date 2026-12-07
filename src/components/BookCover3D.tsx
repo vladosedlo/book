@@ -77,10 +77,10 @@ export const BookCover3D: React.FC = () => {
                 <div className="mt-2 sm:mt-2.5 p-2 bg-stone-50 rounded-xl border border-stone-200">
                   <span className="text-[9px] sm:text-[10px] font-bold uppercase text-slate-400 block">Авторы учебника</span>
                   <p className="text-xs font-bold text-slate-900 mt-0.5">
-                    Ekaterina Rabogoschwili
+                    Alina Wlasowa
                   </p>
                   <p className="text-xs font-bold text-slate-900">
-                    Alina Wlasowa
+                    Ekaterina Rabogoschwili
                   </p>
                 </div>
 

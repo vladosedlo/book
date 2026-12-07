@@ -4,8 +4,8 @@ import { BookTopic, HatCard, QuizQuestion, DachCountryFact, TextbookPage } from 
 export const BOOK_METADATA = {
   title: 'Deutsch mit Spaß und Quatsch',
   subtitle: 'Современный интерактивный учебник немецкого языка для школьников',
-  authors: ['Ekaterina Rabogoschwili', 'Alina Wlasowa'],
-  authorsDisplay: 'Ekaterina Rabogoschwili & Alina Wlasowa',
+  authors: ['Alina Wlasowa', 'Ekaterina Rabogoschwili'],
+  authorsDisplay: 'Alina Wlasowa & Ekaterina Rabogoschwili',
   targetAudience: 'Для школьников 5–9 классов (11–16 лет)',
   level: 'A1 – A2.1 (GERS / CEFR)',
   motto: 'Lerne Deutsch mit einem Lächeln! (Учи немецкий с улыбкой!)',
@@ -161,6 +161,20 @@ export const BOOK_TOPICS: BookTopic[] = [
       { de: 'die Fahrkarte', ru: 'билет на проезд', phonetic: 'ди фáркарте' },
       { de: 'Gute Reise!', ru: 'Счастливого пути!', phonetic: 'гýтэ рáйзэ' },
       { de: 'das Abenteuer', ru: 'приключение', phonetic: 'дас áбентойер' }
+    ]
+  },
+  {
+    id: 'feiertage',
+    titleRu: 'Праздники',
+    titleDe: 'Feste & Feiertage',
+    icon: 'PartyPopper',
+    description: 'Дни рождения, Рождество, Пасха и Новый год: поздравления, подарки и праздничные традиции немецкоязычных стран.',
+    funFact: 'Немецкое «Alles Gute!» буквально означает «Всего хорошего!» — добавь «zum Geburtstag!», и получится поздравление с днём рождения.',
+    sampleWords: [
+      { de: 'der Geburtstag', ru: 'день рождения', phonetic: 'дэр гебýртстак' },
+      { de: 'das Geschenk', ru: 'подарок', phonetic: 'дас гешéнк' },
+      { de: 'Frohe Weihnachten!', ru: 'Счастливого Рождества!', phonetic: 'фрóэ вáйнахтэн' },
+      { de: 'Frohes neues Jahr!', ru: 'С Новым годом!', phonetic: 'фрóэс нóйэс яр' }
     ]
   },
   {

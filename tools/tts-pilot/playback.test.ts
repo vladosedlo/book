@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import fs from 'node:fs';
 import {
-  VOICE_AGENTS, getSelectedVoiceAgentId, setSelectedVoiceAgent, speakGerman, stopSpeaking,
+  BOOK_TOPICS, VOICE_AGENTS, getSelectedVoiceAgentId, setSelectedVoiceAgent, speakGerman, stopSpeaking,
 } from '../../src/data/bookData';
 import { speechManifest } from '../../src/data/speechManifest';
 
@@ -138,4 +138,9 @@ test('every catalog entry ships non-empty audio in both selected voices', () => 
   assert.ok(speechManifest['die Schulpause'], 'matching game vocabulary is covered');
   assert.ok(speechManifest['Mein Lieblingsfach ist die Biologie'], 'computed subject phrases are covered');
   assert.ok(speechManifest['Deutschland'], 'country names are spoken in German');
+  for (const topic of BOOK_TOPICS) {
+    for (const word of topic.sampleWords) {
+      assert.ok(speechManifest[word.de], `${topic.titleRu}: recording exists for ${word.de}`);
+    }
+  }
 });
