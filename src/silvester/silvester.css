@@ -1,0 +1,365 @@
+.ny {
+  --gold: #ffda66;
+  --cream: #fff9eb;
+  --ink: #0a2145;
+  --mint: #86f1d4;
+  --gutter: clamp(20px, 5vw, 100px);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100svh;
+  background: #051532;
+  color: var(--cream);
+  font: 700 clamp(17px, 1.48vw, 24px)/1.45 'Nunito Variable', sans-serif;
+}
+.ny h1, .ny h2 { font-family: inherit; }
+.ny h2 { font-size: clamp(30px, 3.15vw, 56px); font-weight: 1000; line-height: 1.13; letter-spacing: -.035em; text-wrap: balance; }
+.ny button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: .55em;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background-color .18s, transform .18s, color .18s, border-color .18s;
+}
+.ny button:disabled { cursor: default; }
+.ny button:active:enabled { transform: scale(.96); }
+.ny :focus-visible { outline: 3px solid #65edf9; outline-offset: 4px; }
+.ny svg { flex: none; width: 1.25em; height: 1.25em; stroke-width: 2.4; }
+.ny-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url('/silvester/fips.webp') 46% center / cover no-repeat;
+}
+.ny-cover .ny-sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 30% 20%, #fff9 1.5px, transparent 2px) 0 0 / 543px 310px,
+    radial-gradient(circle at 89% 73%, #fff6 1.4px, transparent 2px) 0 0 / 421px 310px,
+    radial-gradient(circle at 48% 91%, #fff7 1px, transparent 1.5px) 0 0 / 352px 205px,
+    radial-gradient(circle at 76% 57%, #fff5 1px, transparent 1.5px) 0 0 / 655px 205px;
+  animation: ny-snow 14s linear infinite;
+}
+.ny-game .ny-sky {
+  background-image: linear-gradient(110deg, #08275894, #071733e8 65%), url('/silvester/fips.webp');
+  filter: blur(7px);
+  transform: scale(1.05);
+}
+.ny header, .ny nav, .ny-dialog-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ny header, .ny nav { padding: clamp(14px, 3.6vh, 42px) var(--gutter); font-size: clamp(16px, 1.3vw, 21px); }
+.ny-brand, .ny-actions, .ny-score { display: flex; align-items: center; gap: .65em; }
+.ny-brand { font-size: 1.25em; font-weight: 1000; letter-spacing: -.03em; gap: .45em; }
+.ny-brand svg { color: var(--gold); width: 1.45em; height: 1.45em; }
+.ny-brand span {
+  padding: .25em .65em;
+  border-radius: 9px;
+  background: #dae6ff22;
+  margin-left: .35em;
+  font-size: .65em;
+  letter-spacing: .04em;
+}
+.ny-score { color: var(--gold); gap: .4em; margin-right: .55em; font-weight: 1000; animation: ny-pop .38s; }
+.ny-icon, .ny-next {
+  background: #0e254cc9;
+  border: 1px solid #dfeeff5c;
+  border-radius: 50%;
+  width: 2.75em;
+  height: 2.75em;
+  min-width: 44px;
+  min-height: 44px;
+  color: #fff;
+}
+.ny-icon:hover:enabled, .ny-next:hover { background: #284571; border-color: white; }
+.ny-primary, .ny-next {
+  width: auto;
+  height: auto;
+  border-radius: 1em;
+  padding: .76em 1.35em;
+}
+.ny-primary {
+  background: linear-gradient(175deg, #ffe37e, #ffc748);
+  color: #152341;
+  box-shadow: inset 0 2px #fff3ae, 0 5px #db891e, 0 10px 24px #020f2a4d;
+}
+.ny-primary:hover { transform: translateY(-3px); filter: brightness(1.06); }
+.ny-primary svg { stroke-width: 3; }
+.ny-hero {
+  margin: auto 0;
+  padding: 2vh 0 16vh 9vw;
+  width: fit-content;
+  max-width: 48vw;
+  animation: ny-enter .6s both;
+}
+.ny-date, .ny small {
+  display: flex;
+  align-items: center;
+  gap: .6em;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--gold);
+  font-weight: 1000;
+  font-size: clamp(14px, 1.12vw, 20px);
+}
+.ny-heading {
+  margin: .19em 0 .45em -.035em;
+  font-size: min(8.65vw, 15.6vh);
+  line-height: .96;
+  letter-spacing: -.018em;
+  font-weight: 1000;
+  text-shadow: 0 .045em 0 #020d2c50;
+}
+.ny-heading span { color: var(--gold); position: relative; white-space: nowrap; }
+.ny-final { font-size: min(7.5vw, 13vh); }
+.ny-heading span svg { position: absolute; width: 100%; height: .23em; bottom: -.115em; left: 0; }
+.ny-hero p { font-size: 1.1em; margin: 0 0 1.4em; text-wrap: balance; }
+.ny-hero .ny-primary { font-size: 1.14em; }
+.ny-hero .ny-link { color: white; margin-top: 1.35em; text-shadow: 0 2px 6px #00102a; }
+.ny-stage { margin: auto; width: min(88%, 1440px); padding: 12px 0; }
+.ny-stage section { animation: ny-enter .36s ease-out both; }
+.ny-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 7%; align-items: center; }
+.ny-pair > * { min-width: 0; }
+.ny-task h2, .ny-count h2 { margin: .32em 0 .65em; }
+.ny-letter, .ny-moment {
+  width: 95%;
+  justify-self: center;
+  border-radius: 1em;
+  box-shadow: 0 18px 50px #01092455;
+  padding: clamp(25px, 3.5vw, 60px);
+  font-size: 1.14em;
+}
+.ny-letter {
+  background: linear-gradient(135deg, #fffdf6, #ffedc8);
+  color: var(--ink);
+  outline: 2px dashed #d99058;
+  outline-offset: -12px;
+  transform: rotate(-3deg);
+}
+.ny-letter h2, .ny-letter svg, .ny-letter strong { color: #b04422; }
+.ny-letter svg { float: right; width: 1.6em; height: 1.6em; transform: rotate(12deg); }
+.ny-letter p { margin: .9em 0; }
+.ny-letter strong { font-weight: 1000; }
+.ny-moment {
+  background: linear-gradient(0deg, #051333fa 10%, #071836aa 68%, #14275455), url('/silvester/fips.webp') center / cover;
+  border: 1px solid #cfe3ff55;
+  padding-top: clamp(60px, 10vw, 155px);
+  animation: ny-enter .4s both;
+}
+.ny-moment svg { width: 2em; height: 2em; margin-bottom: .65em; color: var(--gold); }
+.ny-moment strong { display: block; color: var(--gold); margin-bottom: .5em; font-weight: 1000; }
+.ny-options { display: grid; gap: .6em; }
+.ny-options button, .ny-tiles button, .ny-menu-item {
+  background: #ffffff10;
+  border: 2px solid #ffffff3b;
+  border-radius: .9em;
+  padding: .7em 1em;
+}
+.ny-options button { justify-content: flex-start; text-align: left; gap: .85em; }
+.ny-options button b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 2em;
+  height: 2em;
+  font-size: .85em;
+  background: #ffffff21;
+  flex: none;
+}
+.ny-options button svg, .ny-menu-item svg:nth-child(2) { margin-left: auto; }
+.ny-options button:enabled:hover, .ny-tiles button:enabled:hover, .ny-menu-item:hover { border-color: var(--gold); background: #ffdb6417; }
+.ny .is-right { color: var(--mint); background: #0c584c99; border-color: var(--mint); }
+.ny .is-wrong { color: #ffe2dc; border-color: #ff958c; background: #a1384966; }
+.ny-result { min-height: 4.1em; display: flex; align-items: flex-start; padding-top: .9em; }
+.ny-result p { display: flex; align-items: center; gap: .5em; color: var(--gold); }
+.ny-result .ny-hint { color: #ffe2b6; align-items: flex-start; font-size: .95em; }
+.ny-link { color: var(--mint); min-height: 44px; }
+.ny-link:hover, .ny-back:hover { color: var(--gold); }
+.ny-picture-task { grid-template-columns: 1.35fr 1fr; gap: 5%; }
+.ny-photo { position: relative; box-shadow: 0 18px 56px #02092099; border-radius: 1.35em; overflow: hidden; }
+.ny-photo img { width: 100%; aspect-ratio: 1.5; }
+.ny-hotspots, .ny-names { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+.ny-hotspots { grid-template-rows: 52% 48%; }
+.ny-hotspots button { align-items: end; padding-bottom: 5%; border-radius: 1em; }
+.ny-hotspots button:focus-visible { outline-offset: -4px; }
+.ny-hotspots span, .ny-names b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cream);
+  color: var(--ink);
+  border-radius: 99px;
+  box-shadow: 0 4px 12px #08032077;
+  padding: .25em .8em;
+  font-size: .87em;
+  gap: .25em;
+}
+.ny-hotspots button:enabled span { font-size: 1.25em; width: 1.6em; height: 1.6em; background: var(--gold); border: 2px solid #fffbd9; }
+.ny-hotspots button:enabled:hover span { transform: scale(1.18); }
+.ny-hotspots button:enabled:hover { background-color: #ffefad2b; }
+.ny-hotspots button:disabled span { background: var(--mint); animation: ny-pop .35s; }
+.ny-word { font-size: 1.75em; font-weight: 1000; color: var(--mint); margin-bottom: .4em; }
+.ny-success { text-align: center; animation: ny-pop .4s; }
+.ny-success svg { display: inline-block; width: 3.7em; height: 3.7em; color: var(--gold); }
+.ny-success h2 { margin: .4em 0; }
+.ny-names { justify-items: center; align-items: end; padding-bottom: 3%; }
+.ny-names .active { background: var(--gold); }
+.ny-sentence {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1em 0;
+  padding: .5em;
+  padding-left: 1em;
+  border: 2px dashed #a3cff299;
+  border-radius: 1em;
+  min-height: 4em;
+  background: #000c2759;
+}
+.ny-tiles { display: flex; flex-wrap: wrap; gap: .5em; }
+.ny-tiles button { padding: .58em .85em; }
+.ny-tiles button:disabled, .ny-icon:disabled { opacity: .35; }
+.ny-count { text-align: center; max-width: 44em; margin: auto; }
+.ny-count small, .ny-count .ny-result { justify-content: center; }
+.ny-count .ny-tiles { display: grid; grid-template-columns: repeat(5, 1fr); }
+.ny-number {
+  display: grid;
+  place-items: center;
+  margin: .32em auto;
+  border-radius: 50%;
+  width: 1.85em;
+  height: 1.85em;
+  font-size: clamp(55px, 11vh, 115px);
+  font-weight: 1000;
+  color: var(--gold);
+  border: .055em solid;
+  box-shadow: 0 0 .55em #ffe07140, inset 0 0 .4em #ffe07130;
+  animation: ny-pop .32s;
+}
+.ny nav { position: relative; }
+.ny-back { min-height: 44px; }
+.ny-steps { display: flex; position: absolute; left: 50%; transform: translateX(-50%); }
+.ny-steps button { height: 44px; width: 2.3em; color: var(--gold); }
+.ny-steps i { height: .68em; width: .68em; background: #8d9cb6; border-radius: 2em; }
+.ny-steps button[aria-current] i, .ny-steps button:hover i { width: 1.6em; background: var(--gold); }
+.ny-steps button[aria-current] svg { filter: drop-shadow(0 0 6px #ffd65bbd); border-bottom: 2px solid; }
+.ny dialog {
+  margin: auto;
+  width: min(94vw, 520px);
+  max-height: 94svh;
+  border-radius: 24px;
+  padding: clamp(16px, 3vw, 32px);
+  color: var(--cream);
+  background: #102949;
+  border: 1px solid #a4d7ff70;
+  font: 750 17px/1.35 'Nunito Variable', sans-serif;
+}
+.ny dialog::backdrop { background: #000b22b8; backdrop-filter: blur(6px); }
+.ny-dialog-title { margin-bottom: 1.2em; }
+.ny-dialog-title h2 { font-size: 1.65em; }
+.ny-dialog-title button { width: 44px; height: 44px; }
+.ny .ny-menu-item { display: flex; width: 100%; justify-content: flex-start; gap: .8em; margin-top: .42em; }
+.ny-menu-item[aria-current] { border-color: var(--gold); color: var(--gold); }
+.ny-card { display: grid; gap: 1em; padding-bottom: 6px; }
+.ny-card canvas { width: 100%; border-radius: .8em; }
+.ny-card label { display: grid; gap: .3em; }
+.ny-card input, .ny-card select { color: var(--ink); background: white; border-radius: .65em; padding: .6em .8em; }
+.ny-fireworks { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
+.ny-fireworks div { position: absolute; left: 62%; top: 16%; animation: ny-burst 2.6s infinite both; color: #ffda66; }
+.ny-fireworks div:nth-child(2) { left: 88%; top: 18%; color: #ffa094; animation-delay: .85s; }
+.ny-fireworks div:nth-child(3) { left: 48%; top: 59%; color: #91fff8; animation-delay: 1.6s; }
+.ny-fireworks div:nth-child(4) { left: 24%; top: 83%; animation-delay: 1.15s; }
+.ny-fireworks i { position: absolute; width: 4px; height: 12px; border-radius: 100%; background: currentColor; box-shadow: 0 0 8px, 0 -18px 2px; }
+@keyframes ny-burst { 0% { transform: scale(.05); } 55%, 100% { transform: translateY(3vh) scale(1.3); opacity: 0; } }
+@keyframes ny-snow { to { background-position: 0 620px, 0 205px; } }
+@keyframes ny-pop { from { transform: scale(.78); opacity: .3; } 70% { transform: scale(1.07); } }
+@keyframes ny-enter { from { transform: translateY(12px); opacity: 0; } }
+
+@media (min-aspect-ratio: 19/10) {
+  .ny-cover .ny-sky { background-position: center 54%; }
+}
+@media (max-aspect-ratio: 3/2) and (min-aspect-ratio: 1/1) {
+  .ny-cover .ny-sky { background-size: 115% auto; background-position: 45% bottom; mask-image: linear-gradient(to top, black 50vw, transparent 64vw); }
+  .ny-hero { padding-left: 6vw; }
+}
+@media (max-aspect-ratio: 1/1) {
+  .ny-cover .ny-sky {
+    background-size: auto min(59svh, 96vw);
+    background-position: 90% bottom;
+    mask-image: linear-gradient(to top, black min(40svh, 70vw), transparent min(59svh, 96vw));
+  }
+  .ny-hero { padding: 2vh 6vw min(48svh, 80vw); max-width: 100%; }
+  .ny-heading { font-size: min(17vw, 10svh); }
+  .ny-final { font-size: min(15vw, 8svh); }
+  .ny-hero p { font-size: 1em; margin-bottom: 1em; max-width: 21em; }
+  .ny-hero .ny-primary { font-size: 1em; }
+  .ny-hero .ny-link { margin-top: .65em; }
+}
+@media (max-width: 800px), (max-aspect-ratio: 4/5) {
+  .ny { font-size: 17px; }
+  .ny header, .ny nav { padding-block: 16px; }
+  .ny-stage { width: min(90%, 570px); }
+  .ny-pair { grid-template-columns: 1fr; gap: 24px; }
+  .ny-letter { font-size: 1em; transform: rotate(-1deg); width: 100%; }
+  .ny-letter p { margin-block: .52em; }
+  .ny-letter h2 { font-size: 1.4em; }
+  .ny-options button { padding: .5em .8em; }
+  .ny-moment { width: 100%; padding: 1.5em; font-size: 1.06em; }
+  .ny-moment svg { float: right; width: 1.4em; height: 1.4em; }
+  .ny-task h2 { margin: .25em 0 .45em; font-size: 1.65em; }
+  .ny-sentence { margin: .6em 0; }
+  .ny-result { min-height: 3.5em; padding-top: .55em; }
+  .ny-photo { border-radius: 1em; }
+  .ny-word { margin: 0; }
+  .ny-hotspots button:disabled span { font-size: clamp(11px, 3.1vw, 15px); padding: .35em .45em; }
+  .ny-count .ny-tiles { grid-template-columns: repeat(2, 1fr); }
+  .ny-tiles button { padding: .55em .75em; }
+  .ny-number { margin-block: .22em; font-size: 58px; }
+}
+@media (max-width: 550px) {
+  .ny-actions { gap: .45em; }
+  .ny-score { margin-right: .25em; font-size: .95em; }
+  .ny-brand { font-size: 1.08em; }
+  .ny-brand span { margin-left: 0; }
+  .ny nav { gap: 0; }
+  .ny .ny-back { width: 44px; border-radius: 50%; border: 1px solid #ffffff62; }
+  .ny-back span, .ny-hotspots svg { display: none; }
+  .ny-steps { position: static; transform: none; }
+  .ny-steps button { width: 7.3vw; }
+  .ny nav .ny-primary, .ny-next { padding: .62em .85em; }
+  .ny nav .ny-next { padding: .6em; font-size: 14px; }
+  .ny-count h2 { font-size: 1.6em; }
+}
+@media (max-width: 390px) {
+  .ny header:has(.ny-score) .ny-brand span { display: none; }
+  .ny header { font-size: 15px; }
+  .ny-steps button { width: 7vw; }
+  .ny .ny-next, .ny nav .ny-primary { gap: .2em; padding: .6em; }
+}
+@media (max-height: 740px) and (max-width: 550px) {
+  .ny { font-size: 16px; }
+  .ny header, .ny nav { padding-block: 10px; }
+  .ny-stage { padding-block: 6px; }
+  .ny-pair { gap: 16px; }
+  .ny-hero { padding-block: 0 43svh; }
+  .ny-hero .ny-link { margin-top: .35em; }
+  .ny-date { font-size: 12px; }
+  .ny-letter { line-height: 1.35; padding: 21px; }
+  .ny-task h2 { font-size: 1.45em; }
+  .ny-sentence { margin: .4em 0; }
+  .ny-tiles button { padding: .45em .6em; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ny * { animation: none !important; transition: none !important; }
+  .ny-fireworks, .ny-cover .ny-sky::after { display: none; }
+}

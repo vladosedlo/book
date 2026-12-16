@@ -32,9 +32,12 @@ const TOPIC_TASK_LINKS: Record<string, string[]> = {
   spiele: ['https://learngerman.dw.com/de/deutsch-lernen/s-9095'], // Игры (Spiele)
   reisen: ['/pdf/Travel.pdf',
   ], // Путешествия (Reisen)
-  feiertage: [    'https://interboard.online/board/6afef44279c96a5c8f3b292b/',
+  feiertage: [
+    'https://interboard.online/board/6afef44279c96a5c8f3b292b/',
     'https://www.learningsnacks.de/share/601651/d55a02302c468daf1ca73527049fcf5610e5a70b',
-  'https://view.genially.com/6b1165857dbf35ab85bc2b0f',], // Праздники (Feste & Feiertage)
+    'https://view.genially.com/6b1165857dbf35ab85bc2b0f',
+    '/silvester',
+  ], // Праздники (Feste & Feiertage)
   socialmedia: ['https://learngerman.dw.com/de/deutsch-lernen/s-9095'], // Социальные сети (Social Media)
 };
 
@@ -242,8 +245,8 @@ export const TopicsSection: React.FC = () => {
                       rel="noopener noreferrer"
                       className="flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-white border border-amber-300 hover:border-amber-500 hover:bg-amber-50/60 text-xs sm:text-sm font-semibold text-slate-800 transition-colors"
                     >
-                      <span className="truncate">
-                        {isPdf ? 'Открыть PDF-квиз' : `Задание ${idx + 1}`}
+                      <span>
+                        {url === '/silvester' ? 'Silvester & Neujahr' : isPdf ? 'Открыть PDF-квиз' : `Задание ${idx + 1}`}
                       </span>
                       <ExternalLink className="w-4 h-4 text-amber-600 shrink-0" />
                     </a>
