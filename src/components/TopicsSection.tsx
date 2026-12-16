@@ -30,7 +30,7 @@ const TOPIC_TASK_LINKS: Record<string, string[]> = {
   musik: ['https://learngerman.dw.com/de/deutsch-lernen/s-9095'], // Музыка (Musik)
   sport: ['https://learngerman.dw.com/de/deutsch-lernen/s-9095'], // Спорт (Sport)
   spiele: ['https://learngerman.dw.com/de/deutsch-lernen/s-9095'], // Игры (Spiele)
-  reisen: [
+  reisen: ['/pdf/Travel.pdf',
   ], // Путешествия (Reisen)
   feiertage: [    'https://interboard.online/board/6afef44279c96a5c8f3b292b/',
     'https://www.learningsnacks.de/share/601651/d55a02302c468daf1ca73527049fcf5610e5a70b',
